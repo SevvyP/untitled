@@ -22,15 +22,11 @@ var character_instance : CharacterInstance
 ## Refences to the enemies loaded from the encounter
 var enemies : Array[EnemyInstance] = []
 
-## State of the current battle. Contains deck, hand, discard, plus modifiers like modifiers on number
-## of cards to be drawn each turn
-var battle_state: BattleState
-
 ## The default hand size. Modificatoins should be handled by the BattleState
 const HAND_SIZE := 5
 
 ## True when the game state is updating and player interactions should be paused
-var is_battle_state_updating: bool = false
+var is_BattleState_updating: bool = false
 
 ## True when the round is over and actions should stop resolving
 var is_round_over : bool = false
@@ -40,13 +36,14 @@ var is_round_over : bool = false
 func _process(_delta: float) -> void:
 	if not is_round_over:
 		base_mana.text = str(character_instance.base_mana)
-		current_mana.text = str(battle_state.current_mana)
+		current_mana.text = str(BattleState.current_mana)
 	
 
 ## Sets up battle given a starting deck, the player character, and the enemies to fight
 func setup(deck : Array[CardInstance], character : CharacterInstance, enemy_encounter_data : EnemyEncounterData):
-	battle_state = BattleState.new()
 	assert(deck and character and enemy_encounter_data, "missing needed data to setup battle")
+	
+	BattleState.reset()
 	
 	# set up character
 	character_instance = character
@@ -54,7 +51,7 @@ func setup(deck : Array[CardInstance], character : CharacterInstance, enemy_enco
 	character_instance.died.connect(_on_player_died.bind(character_instance))
 	
 	# update initial game state
-	battle_state.current_mana = character_instance.base_mana
+	BattleState.current_mana = character_instance.base_mana
 	
 	# set up enemy encounter
 	var enemy_death_signals : Dictionary[Enemy, Signal] = enemy_encounter.setup(enemy_encounter_data)
@@ -68,28 +65,28 @@ func setup(deck : Array[CardInstance], character : CharacterInstance, enemy_enco
 	await get_tree().create_timer(0.15).timeout
 
 	# TODO: randomize() seed the global RNG for shuffle()
-	battle_state.build_deck(deck)
+	BattleState.build_deck(deck)
 
 	# update the starting states for deck and discard
-	cards_view.update_deck_visual(battle_state.deck.size())
-	cards_view.update_discard_visual(battle_state.discard)
+	cards_view.update_deck_visual(BattleState.deck.size())
+	cards_view.update_discard_visual(BattleState.discard)
 
-	is_battle_state_updating = true
+	is_BattleState_updating = true
 	end_turn_reference.disabled = true
 
 	for i in range(HAND_SIZE):
 		await draw_card()
 
-	is_battle_state_updating = false
+	is_BattleState_updating = false
 	end_turn_reference.disabled = false
 
 ## Resolves the end of the player's turn, triggers enemy turns, resolves the start 
 ## of the player's next turn, then draws a new hand
 func _on_button_pressed() -> void:
-	if is_battle_state_updating:
+	if is_BattleState_updating:
 		return
 
-	is_battle_state_updating = true
+	is_BattleState_updating = true
 
 	# disable the button
 	end_turn_reference.disabled = true
@@ -111,34 +108,37 @@ func _on_button_pressed() -> void:
 	if character_instance.vulnerable < 0:
 		character_instance.vulnerable = 0
 	character_instance.block = 0
-	battle_state.current_mana = character_instance.base_mana
+	BattleState.current_mana = character_instance.base_mana
 
 	# draw a new hand
 	for i in range(HAND_SIZE):
 		await draw_card()
 
 	# start new turn
-	is_battle_state_updating = false
+	is_BattleState_updating = false
 	end_turn_reference.disabled = false
 
 ## Signal recieved from input manager to attempt to play a card
 func _on_card_play_requested(card: Card) -> void:
 	var card_instance: CardInstance = card.card_instance
-	if is_battle_state_updating or card_instance == null or not battle_state.hand.has(card_instance):
+	if is_BattleState_updating or card_instance == null or not BattleState.hand.has(card_instance):
 		await card.return_to_hand()
 		return
 	
 	# handle mana
-	# TODO: display an indicator that the card can't be played due to mana
-	if card.card_instance.data.cost > battle_state.current_mana:
+	if card.card_instance.data.cost > BattleState.current_mana:
 		card.is_animating = false
 		card.return_to_hand()
 		card.stop_dragging()
+		var tween : Tween = get_tree().create_tween()
+		var animation : AnimationPlayer = character_reference.get_node("animation")
+		tween.tween_callback(animation.play.bind("not_enough_mana", 0.0, 0.5))
+		await tween.finished
 		return
 	else:
-		battle_state.current_mana -= card.card_instance.data.cost
+		BattleState.current_mana -= card.card_instance.data.cost
 		
-	is_battle_state_updating = true
+	is_BattleState_updating = true
 	
 	card.z_index = CardsView.ANIMATION_Z_INDEX
 
@@ -148,9 +148,9 @@ func _on_card_play_requested(card: Card) -> void:
 	
 	await resolve_card_effects(card)
 	
-	await cards_view.animate_hand_layout(battle_state.hand)
+	await cards_view.animate_hand_layout(BattleState.hand)
 	
-	is_battle_state_updating = false
+	is_BattleState_updating = false
 
 
 ## Resolve the effects of a card
@@ -163,76 +163,76 @@ func resolve_card_effects(card: Card) -> void:
 			Action.EffectTargetType.CHOSEN_ALLY:
 				action.execute(character_instance)
 			Action.EffectTargetType.NONE:
-				if not action.action_requests_change_to_battle_state.is_connected(_apply_battle_state_effect):
-					action.action_requests_change_to_battle_state.connect(_apply_battle_state_effect)
+				if not action.action_requests_change_to_BattleState.is_connected(_apply_BattleState_effect):
+					action.action_requests_change_to_BattleState.connect(_apply_BattleState_effect)
 				action.execute()
 
 ## Helper function for actions which effect the game state (ex: draw, gain mana)
-func _apply_battle_state_effect(action : Action) -> void:
+func _apply_BattleState_effect(action : Action) -> void:
 	match action.effect:
 		Action.Effect.DRAW:
 			for i in range(action.modifier):
 				await draw_card()
 
 		#Action.Effect.GAIN_MANA:
-			#battle_state.mana += amount
+			#BattleState.mana += amount
 
 		#Action.Effect.GAIN_GOLD:
-			#battle_state.gold += amount
+			#BattleState.gold += amount
 
 ## Draws one logical card and animates it entering the hand.[br]
 ## Shuffles the discard pile into the deck when necessary.
 func draw_card() -> void:
-	if battle_state.deck.is_empty() and battle_state.discard.is_empty():
+	if BattleState.deck.is_empty() and BattleState.discard.is_empty():
 		# nothing to draw
 		# TODO: show some sort of visual queue that there's no more cards 
 		return
 
 	# shuffle the discard into the deck
-	if battle_state.deck.is_empty():
+	if BattleState.deck.is_empty():
 		await shuffle_discard_into_deck()
 		# small pause before drawing the next card
 		await get_tree().create_timer(0.15).timeout
 
-	var card_instance: CardInstance = battle_state.draw_card()
+	var card_instance: CardInstance = BattleState.draw_card()
 	assert(card_instance, "draw card did not result in a card being drawn")
 
-	await cards_view.animate_draw(card_instance, battle_state.hand)
-	cards_view.update_deck_visual(battle_state.deck.size())
+	await cards_view.animate_draw(card_instance, BattleState.hand)
+	cards_view.update_deck_visual(BattleState.deck.size())
 
 
 ## Moves a card from from the hand to the discard pile
 func discard_card(card_instance: CardInstance) -> void:
-	assert(battle_state.hand.has(card_instance), "attempted to discard a card that isn't in hand")
-	battle_state.discard_card(card_instance)
+	assert(BattleState.hand.has(card_instance), "attempted to discard a card that isn't in hand")
+	BattleState.discard_card(card_instance)
 	await cards_view.animate_discard(card_instance)
-	cards_view.update_discard_visual(battle_state.discard)
+	cards_view.update_discard_visual(BattleState.discard)
 
 
 ## Discards every card currently in the hand
 func discard_hand() -> void:
-	var cards: Array[CardInstance] = battle_state.hand.duplicate()
+	var cards: Array[CardInstance] = BattleState.hand.duplicate()
 	cards.reverse()
 
 	for card_instance in cards:
-		battle_state.discard_card(card_instance)
+		BattleState.discard_card(card_instance)
 
 	await cards_view.animate_discard_hand(cards)
-	cards_view.update_discard_visual(battle_state.discard)
+	cards_view.update_discard_visual(BattleState.discard)
 	
 	# add a small pause before the next action
 	await get_tree().create_timer(0.15).timeout
 
 ## Shuffles discarded cards into the deck and animates the shuffle.
 func shuffle_discard_into_deck() -> void:
-	if battle_state.discard.is_empty():
+	if BattleState.discard.is_empty():
 		return
 
-	var cards_to_shuffle: Array[CardInstance] = battle_state.discard.duplicate()
-	battle_state.shuffle_discard_into_deck()
+	var cards_to_shuffle: Array[CardInstance] = BattleState.discard.duplicate()
+	BattleState.shuffle_discard_into_deck()
 	await cards_view.animate_shuffle(cards_to_shuffle)
-	cards_view.update_deck_visual(battle_state.deck.size())
-	cards_view.update_discard_visual(battle_state.discard)
+	cards_view.update_deck_visual(BattleState.deck.size())
+	cards_view.update_discard_visual(BattleState.discard)
 
 
 ## Moves a card from the hand or discard pile to the top of the deck.[br]
@@ -240,20 +240,20 @@ func shuffle_discard_into_deck() -> void:
 ## NOTE: if we add additional piles (i.e. exhaust), this may need to be extended.[br]
 ## TODO: test this
 func move_to_deck(card_instance: CardInstance) -> void:
-	var was_in_hand: bool = battle_state.hand.has(card_instance)
-	var was_in_discard: bool = battle_state.discard.has(card_instance)
+	var was_in_hand: bool = BattleState.hand.has(card_instance)
+	var was_in_discard: bool = BattleState.discard.has(card_instance)
 	assert(was_in_hand or was_in_discard, "trying to move a nonexistant card to the deck")
 
-	battle_state.move_to_deck(card_instance)
+	BattleState.move_to_deck(card_instance)
 
 	if was_in_hand:
 		await cards_view.animate_hand_card_to_deck(card_instance)
-		await cards_view.animate_hand_layout(battle_state.hand)
+		await cards_view.animate_hand_layout(BattleState.hand)
 	else:
 		await cards_view.animate_card_from_discard_to_deck(card_instance)
 
-	cards_view.update_deck_visual(battle_state.deck.size())
-	cards_view.update_discard_visual(battle_state.discard)
+	cards_view.update_deck_visual(BattleState.deck.size())
+	cards_view.update_discard_visual(BattleState.discard)
 	
 
 ## Handles the signal emitted by an enemy when killed. If the enemy was the last reamaining enemy,

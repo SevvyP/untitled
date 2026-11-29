@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://dlodwudecjwox" path="res://sprites/untitled.png" id="1_cs6s8"]
 [ext_resource type="Shader" uid="uid://bqwptp8kc0ubh" path="res://shaders/death.gdshader" id="1_xofgc"]
+[ext_resource type="Texture2D" uid="uid://bbe2vvm3kwav8" path="res://sprites/speech_bubble.png" id="3_v5mhf"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_v5mhf"]
 resource_local_to_scene = true
@@ -11,6 +12,115 @@ shader_parameter/radius = 0.0
 shader_parameter/borderWidth = 0.02
 shader_parameter/burnMult = 0.135
 shader_parameter/burnColor = Color(0, 0, 0, 1)
+
+[sub_resource type="Animation" id="Animation_hk8gb"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SpeechBubble:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Label:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("SpeechBubble:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_v5mhf"]
+resource_name = "not_enough_mana"
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SpeechBubble:visible")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Label:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0.1, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("SpeechBubble:modulate")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.1, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_hk8gb"]
+_data = {
+&"RESET": SubResource("Animation_hk8gb"),
+&"not_enough_mana": SubResource("Animation_v5mhf")
+}
 
 [node name="character" type="Node2D" unique_id=1521018000]
 material = SubResource("ShaderMaterial_v5mhf")
@@ -61,3 +171,22 @@ use_parent_material = true
 position = Vector2(112.00002, -40.000004)
 scale = Vector2(0.33, 0.33)
 texture = ExtResource("1_cs6s8")
+
+[node name="SpeechBubble" type="Sprite2D" parent="." unique_id=92900925]
+visible = false
+position = Vector2(424.00003, -216)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("3_v5mhf")
+
+[node name="Label" type="Label" parent="." unique_id=1167476639]
+visible = false
+offset_left = 360.0
+offset_top = -272.0
+offset_right = 617.0
+offset_bottom = -208.0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 27
+text = "Not enough mana..."
+
+[node name="animation" type="AnimationPlayer" parent="." unique_id=1731705208]
+libraries/ = SubResource("AnimationLibrary_hk8gb")

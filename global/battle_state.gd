@@ -1,12 +1,17 @@
-## The logical layer of the game
-class_name BattleState
-extends RefCounted
+## Logical state of a battle, global to expose things like mana for processing in visual state
+extends Node
 
 var deck: Array[CardInstance] = []
 var hand: Array[CardInstance] = []
 var discard: Array[CardInstance] = []
 
 @export var current_mana : int = 0
+
+func reset() -> void:
+	current_mana = 0
+	deck.clear()
+	hand.clear()
+	discard.clear()
 
 ## Builds and shuffles the starting deck
 func build_deck(starting_cards: Array[CardInstance]) -> void:

@@ -21,6 +21,14 @@ var targets : Array[Area2D] = []
 const CARD_DEFAULT_SCALE := Vector2(0.33, 0.33)
 
 
+## Update card playability based on things like available mana
+func _process(_delta: float) -> void:
+	if card_instance:
+		if card_instance.data.cost > BattleState.current_mana:
+			cost.add_theme_color_override("font_color", Color.RED)
+		else:
+			cost.add_theme_color_override("font_color", Color.WHITE)
+
 ## Initializes the card artwork when the node enters the scene tree.
 func _ready() -> void:
 	if card_instance:
