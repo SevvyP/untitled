@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyEncounterData" format=3 uid="uid://b8lpvdudtg4cf"]
+
+[ext_resource type="Script" uid="uid://1b1b2s3113ef" path="res://scripts/enemy_data.gd" id="1_75dbf"]
+[ext_resource type="Script" uid="uid://cevvdlhv0skiy" path="res://scripts/enemy_encounter_data.gd" id="2_61fuq"]
+[ext_resource type="Resource" uid="uid://b7scgyluu80d4" path="res://enemies/winorlose.tres" id="2_f2mqj"]
+
+[resource]
+script = ExtResource("2_61fuq")
+enemies = Array[ExtResource("1_75dbf")]([ExtResource("2_f2mqj"), ExtResource("2_f2mqj")])
+metadata/_custom_type_script = "uid://cevvdlhv0skiy"

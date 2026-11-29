@@ -15,6 +15,9 @@ var is_animating: bool = false
 var in_hand_pos: Vector2
 var in_hand_rot: float
 
+# handle targeting enemies
+var targets : Array[Area2D] = []
+
 const CARD_DEFAULT_SCALE := Vector2(0.33, 0.33)
 
 
@@ -22,13 +25,6 @@ const CARD_DEFAULT_SCALE := Vector2(0.33, 0.33)
 func _ready() -> void:
 	if card_instance:
 		setup(card_instance.data)
-
-
-## Updates the card position and rotation while dragging.
-func _process(_delta: float) -> void:
-	if is_dragging:
-		global_position = get_global_mouse_position()
-		rotation = 0
 
 
 ## Plays the hover animation when the mouse enters the card.

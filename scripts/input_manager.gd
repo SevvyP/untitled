@@ -3,11 +3,34 @@ extends Node2D
 @onready var play_box : CollisionShape2D = $"../play_box/CollisionShape2D"
 const COLLISION_MASK_CARD: int = 1
 const COLLISION_MASK_PLAY_BOX: int = 2
+const MOUSE_Y_SNAPBACK_THRESHOLD := 1080
+const AIMING_CARD_POSITION := Vector2(960, 608)
 
 var dragged_card: Card = null
+var aiming : bool = false
 
 signal card_play_requested(carde : Card)
 
+## Process state of dragged card if a card is being dragged
+func _process(_delta: float) -> void:
+	if dragged_card and not aiming:
+		dragged_card.global_position = get_global_mouse_position()
+		dragged_card.rotation = 0
+		
+		# for single target cards, if they're in the play box display the targeting arrow
+		if dragged_card.card_instance.is_single_target and is_dragged_card_in_play_box():
+			aiming = true
+			Events.card_aim_started.emit(dragged_card)
+			
+	if aiming:
+		dragged_card.global_position = AIMING_CARD_POSITION
+		
+		if get_global_mouse_position().y > MOUSE_Y_SNAPBACK_THRESHOLD:
+			aiming = false
+			Events.card_aim_ended.emit(dragged_card)
+			dragged_card.stop_dragging()
+			await dragged_card.return_to_hand()
+			dragged_card = null
 
 ## Handles mouse presses and releases for dragging cards.
 func _input(event: InputEvent) -> void:
@@ -27,15 +50,17 @@ func _input(event: InputEvent) -> void:
 			else:
 				if not dragged_card:
 					return
-
-				# if released within the play_box
-				if is_dragged_card_in_play_box():
-					card_play_requested.emit(dragged_card)
+					
+				var card := dragged_card
+				var should_play := _should_play_dragged_card()
+				_end_aim()
+				dragged_card = null
 				
+				if should_play:
+					card_play_requested.emit(card)
 				else:
-					dragged_card.stop_dragging()
-					await dragged_card.return_to_hand()
-					dragged_card = null
+					card.stop_dragging()
+					await card.return_to_hand()
 					
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
@@ -43,6 +68,9 @@ func _input(event: InputEvent) -> void:
 					dragged_card.stop_dragging()
 					await dragged_card.return_to_hand()
 					dragged_card = null
+				if aiming:
+					aiming = false
+					Events.card_aim_ended.emit(dragged_card)
 				
 
 
@@ -101,3 +129,26 @@ func is_dragged_card_in_play_box() -> bool:
 	inner_rect = (card_area_collision_shape.global_transform * inner_rect).abs()
 
 	return outer_rect.encloses(inner_rect)
+	
+## helper function for targeted cards	
+func _end_aim() -> void:
+	if not aiming:
+		return
+
+	aiming = false
+	Events.card_aim_ended.emit(dragged_card)
+	
+
+## True if non single-target card in play box or single target card is aiming at a valid target
+func _should_play_dragged_card() -> bool:
+	if not dragged_card:
+		return false
+	
+	if not dragged_card.card_instance.is_single_target and is_dragged_card_in_play_box():
+		return true
+		
+	if dragged_card.targets.size() > 0:
+		return true
+		
+	return false
+	

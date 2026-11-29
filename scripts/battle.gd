@@ -6,19 +6,19 @@ signal combat_won_next()
 
 @onready var cards_view: GameView = $cards_view
 @onready var end_turn_reference: Button = $end_turn
-@onready var input_manager = $input_manager
-@onready var enemy_reference : Enemy = $enemy
+@onready var input_manager : Node2D = $input_manager
+@onready var enemy_encounter : EnemyEncounter = $enemy_encounter
 @onready var character_reference : Character = $character
-@onready var reward_screen = preload("res://prefabs/reward_screen.tscn")
-@onready var run_lost_screen = preload("res://prefabs/run_lost_screen.tscn")
+@onready var reward_screen : PackedScene = preload("res://prefabs/reward_screen.tscn")
+@onready var run_lost_screen : PackedScene = preload("res://prefabs/run_lost_screen.tscn")
 
 ## Reference to the character being played this run. This is a global reference, so changes made
 ## during this combat will persist during the run. For example, taking damage should persist into
 ## the next battle
 var character_instance : CharacterInstance
 
-## Instantated logical state of the enemy being fought
-var enemy_instance : EnemyInstance
+## Refences to the enemies loaded from the encounter
+var enemies : Array[EnemyInstance] = []
 
 ## State of the current battle. Contains deck, hand, discard, plus modifiers like modifiers on number
 ## of cards to be drawn each turn
@@ -34,18 +34,20 @@ var is_game_state_updating: bool = false
 var is_round_over : bool = false
 
 ## Sets up battle given a starting deck, the player character, and the enemies to fight
-## TODO: handle multiple enemeies
-func setup(deck : Array[CardInstance], character : CharacterInstance, enemy : EnemyData):
+func setup(deck : Array[CardInstance], character : CharacterInstance, enemy_encounter_data : EnemyEncounterData):
 	game_state = GameState.new()
-	assert(deck and character and enemy, "missing needed data to setup battle")
+	assert(deck and character and enemy_encounter_data, "missing needed data to setup battle")
+	
+	# set up character
 	character_instance = character
-	enemy_instance = EnemyInstance.new(enemy)
-	
-	enemy_reference.setup(enemy_instance)
 	character_reference.setup(character_instance)
-	
-	enemy_instance.died.connect(_on_enemy_died.bind(enemy_instance))
 	character_instance.died.connect(_on_player_died.bind(character_instance))
+	
+	# set up enemy encounter
+	var enemy_death_signals : Dictionary[Enemy, Signal] = enemy_encounter.setup(enemy_encounter_data)
+	for enemy in enemy_death_signals:
+		enemies.append(enemy.enemy)
+		enemy_death_signals[enemy].connect(_on_enemy_died.bind(enemy))
 	
 	input_manager.card_play_requested.connect(_on_card_play_requested)
 
@@ -86,7 +88,8 @@ func _on_button_pressed() -> void:
 
 	# trigger enemy turns
 	# TODO: pass in any targets if more than just player
-	await enemy_instance.execute_next_turn([character_instance])
+	for enemy_instance in enemies:
+		await enemy_instance.execute_next_turn([character_instance])
 	if is_round_over:
 		return
 
@@ -119,7 +122,7 @@ func _on_card_play_requested(card: Card) -> void:
 
 	await discard_card(card.card_instance)
 	
-	await resolve_card_effects(card_instance)
+	await resolve_card_effects(card)
 	
 	await cards_view.animate_hand_layout(game_state.hand)
 	
@@ -127,12 +130,12 @@ func _on_card_play_requested(card: Card) -> void:
 
 
 ## Resolve the effects of a card
-func resolve_card_effects(card_instance: CardInstance) -> void:
-	# TODO: player pick a target
-	for action in card_instance.data.ability.actions:
+func resolve_card_effects(card: Card) -> void:
+	for action in card.card_instance.data.ability.actions:
 		match action.get_effect_type(action.effect):
 			Action.EffectTargetType.CHOSEN_ENEMY:
-				action.execute(enemy_instance)
+				var target = _get_chosen_enemy(card)
+				action.execute(target)
 			Action.EffectTargetType.CHOSEN_ALLY:
 				action.execute(character_instance)
 			Action.EffectTargetType.NONE:
@@ -229,12 +232,15 @@ func move_to_deck(card_instance: CardInstance) -> void:
 	cards_view.update_discard_visual(game_state.discard)
 	
 
-## Handles the signal emitted by an enemy when killed
-## TODO: only end combat if it's the last enemy standing
-func _on_enemy_died(dead_enemy: EnemyInstance) -> void:
-	is_round_over = true
-	await enemy_reference.animate_death()
-	combat_won()
+## Handles the signal emitted by an enemy when killed. If the enemy was the last reamaining enemy,
+## end the combat as a win
+func _on_enemy_died(dead_enemy: Enemy) -> void:
+	await dead_enemy.animate_death()
+	enemies.erase(dead_enemy.enemy)
+	dead_enemy.kill()
+	if enemies.size() == 0:
+		is_round_over = true
+		combat_won()
 
 ## Handles the signal emitted when the player is killed
 func _on_player_died(dead_player: CharacterInstance) -> void:
@@ -243,7 +249,7 @@ func _on_player_died(dead_player: CharacterInstance) -> void:
 	combat_lost()
 	
 ## Wrap up the combat scene and display rewards
-## TODO: handle randomization of rewards	
+## TODO: handle randomization of rewards
 func combat_won() -> void:
 	var rewards = reward_screen.instantiate()
 	rewards.reward_chosen.connect(_on_reward_chosen.bind())
@@ -252,7 +258,7 @@ func combat_won() -> void:
 	end_turn_reference.queue_free()
 	self.add_child(rewards)
 	
-## Wrap up the combat scene and display the run lost screen	
+## Wrap up the combat scene and display the run lost screen
 func combat_lost() -> void:
 	var round_lost = run_lost_screen.instantiate()
 	for child in get_children():
@@ -267,3 +273,16 @@ func _on_reward_chosen(card : CardInstance):
 func _on_rewards_next_pressed():
 	get_tree().paused = false
 	combat_won_next.emit()
+	
+
+## Parse card target into an enemy reference
+func _get_chosen_enemy(card: Card) -> EnemyInstance:
+	for area in card.targets:
+		if not is_instance_valid(area):
+			continue
+
+		var enemy_view := area.owner as Enemy
+		if enemy_view != null and enemy_view.enemy.current_health > 0:
+			return enemy_view.enemy
+
+	return null

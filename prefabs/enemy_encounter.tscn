@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bybjjyke5nbfh"]
+
+[ext_resource type="Script" uid="uid://dxwc7qje644o8" path="res://scripts/enemy_encounter.gd" id="1_3j0uk"]
+
+[node name="enemy_encounter" type="Node2D" unique_id=122385518]
+script = ExtResource("1_3j0uk")
+metadata/_edit_group_ = true
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=131122013]
+offset_right = 1216.0
+offset_bottom = 336.0
+alignment = 1
+
+[node name="enemies" type="HBoxContainer" parent="VBoxContainer" unique_id=22833774]
+layout_mode = 2
+alignment = 2

@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://bthp45cu2wvg8"]
 
 [ext_resource type="Texture2D" uid="uid://dkidpqu626lk1" path="res://sprites/bigbad1.png" id="1_6n8dw"]
+[ext_resource type="Script" uid="uid://5fjs6ajqbyls" path="res://scripts/enemy.gd" id="1_cypye"]
 [ext_resource type="Shader" uid="uid://bqwptp8kc0ubh" path="res://shaders/death.gdshader" id="1_yfjof"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_yfjof"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cypye"]
 resource_local_to_scene = true
 shader = ExtResource("1_yfjof")
 shader_parameter/position = Vector2(0, 0)
@@ -12,18 +13,20 @@ shader_parameter/borderWidth = 0.02
 shader_parameter/burnMult = 0.135
 shader_parameter/burnColor = Color(0, 0, 0, 1)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cypye"]
-shader = ExtResource("1_yfjof")
-shader_parameter/position = Vector2(0, 0)
-shader_parameter/radius = 0.0
-shader_parameter/borderWidth = 0.02
-shader_parameter/burnMult = 0.135
-shader_parameter/burnColor = Color(0, 0, 0, 1)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_31sbn"]
+size = Vector2(168, 224)
 
-[node name="enemy" type="Node2D" unique_id=303445504]
-material = SubResource("ShaderMaterial_yfjof")
+[node name="enemy" type="MarginContainer" unique_id=1547019495]
+theme_override_constants/margin_left = 150
+theme_override_constants/margin_right = 150
+script = ExtResource("1_cypye")
 
-[node name="RichTextLabel3" type="Label" parent="." unique_id=2037874735]
+[node name="Control" type="Control" parent="." unique_id=1097152726]
+layout_mode = 2
+
+[node name="Node2D" type="Node2D" parent="Control" unique_id=1340185422]
+
+[node name="RichTextLabel3" type="Label" parent="Control/Node2D" unique_id=501034553]
 offset_left = 16.0
 offset_top = -72.0
 offset_right = 168.0
@@ -31,7 +34,7 @@ offset_bottom = -32.0
 text = "Health: "
 metadata/_edit_use_anchors_ = true
 
-[node name="health" type="Label" parent="." unique_id=343033482]
+[node name="health" type="Label" parent="Control/Node2D" unique_id=41721283]
 offset_left = 120.0
 offset_top = -72.0
 offset_right = 184.0
@@ -39,7 +42,7 @@ offset_bottom = -32.0
 text = "0"
 metadata/_edit_use_anchors_ = true
 
-[node name="RichTextLabel4" type="Label" parent="." unique_id=649426387]
+[node name="RichTextLabel4" type="Label" parent="Control/Node2D" unique_id=71732932]
 offset_left = 16.0
 offset_top = -32.0
 offset_right = 168.0
@@ -47,7 +50,7 @@ offset_bottom = 8.0
 text = "Vulnerable:"
 metadata/_edit_use_anchors_ = true
 
-[node name="vulnerable" type="Label" parent="." unique_id=1569152476]
+[node name="vulnerable" type="Label" parent="Control/Node2D" unique_id=287956311]
 offset_left = 120.0
 offset_top = -32.0
 offset_right = 184.0
@@ -55,7 +58,7 @@ offset_bottom = 8.0
 text = "0"
 metadata/_edit_use_anchors_ = true
 
-[node name="RichTextLabel5" type="Label" parent="." unique_id=439775522]
+[node name="RichTextLabel5" type="Label" parent="Control/Node2D" unique_id=238457990]
 offset_left = 16.0
 offset_top = 8.0
 offset_right = 168.0
@@ -63,7 +66,7 @@ offset_bottom = 48.0
 text = "Block:"
 metadata/_edit_use_anchors_ = true
 
-[node name="block" type="Label" parent="." unique_id=1847493337]
+[node name="block" type="Label" parent="Control/Node2D" unique_id=218140990]
 offset_left = 120.0
 offset_top = 8.0
 offset_right = 184.0
@@ -71,9 +74,17 @@ offset_bottom = 48.0
 text = "0"
 metadata/_edit_use_anchors_ = true
 
-[node name="Bigbad1" type="Sprite2D" parent="." unique_id=1927971617]
+[node name="Area2D" type="Area2D" parent="Control/Node2D" unique_id=732725240]
+position = Vector2(-150, 0)
+collision_layer = 4
+collision_mask = 4
+
+[node name="Sprite2D" type="Sprite2D" parent="Control/Node2D/Area2D" unique_id=1544130563]
 material = SubResource("ShaderMaterial_cypye")
-use_parent_material = true
-position = Vector2(-88, -32)
+position = Vector2(62, -32)
 scale = Vector2(0.33, 0.33)
 texture = ExtResource("1_6n8dw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Control/Node2D/Area2D" unique_id=2045318818]
+position = Vector2(60, -16)
+shape = SubResource("RectangleShape2D_31sbn")

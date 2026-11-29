@@ -25,7 +25,7 @@ var character_instance : CharacterInstance
 ## Setup the basic gameplay loop
 func _ready() -> void:
 	# TODO: replace with random enemies and the selected character
-	var enemy : EnemyData = load("res://enemies/winorlose.tres")
+	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/win_or_lose.tres")
 	var character_data : CharacterData= load("res://characters/untitled.tres")
 	character_instance = CharacterInstance.new(character_data)
 	
@@ -46,7 +46,7 @@ func _ready() -> void:
 	for i in range(starting_deck.size()):
 		deck.append(CardInstance.new(starting_deck[i]))
 	
-	var battle = load_battle(deck, character_instance, [enemy])
+	var battle = load_battle(deck, character_instance, enemy_encounter_data)
 	
 ## updates run trackers like current and max health	
 func _process(_delta: float) -> void:
@@ -55,10 +55,10 @@ func _process(_delta: float) -> void:
 
 
 ## Loads the battle and adds it to the current scene
-func load_battle(deck : Array[CardInstance], character : CharacterInstance, enemies : Array[EnemyData]) -> Battle:
+func load_battle(deck : Array[CardInstance], character : CharacterInstance, enemy_encounter_data : EnemyEncounterData) -> Battle:
 	var battle : Battle = battle_scene.instantiate()
 	current_scene_placeholder.add_child(battle)
-	battle.setup(deck, character, enemies[0])
+	battle.setup(deck, character, enemy_encounter_data)
 	battle.card_reward_chosen.connect(_on_card_reward_chosen.bind())
 	battle.combat_won_next.connect(_on_combat_won_next.bind())
 	return battle
@@ -75,11 +75,12 @@ func _on_combat_won_next():
 		child.queue_free()
 	await get_tree().create_timer(0.15).timeout
 	#TODO: randomly generate next combat
-	var enemy : EnemyData = load("res://enemies/winorlose.tres")
-	load_battle(deck, character_instance, [enemy])
+	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/win_or_lose.tres")
+	load_battle(deck, character_instance, enemy_encounter_data)
 
 
-## Handles displaying the deck when the icon is pressed in the top bar
+## Handles displaying the deck when the icon is pressed in the top bar[br]
+## TODO: display deck
 func _on_deck_pressed() -> void:
 	for card in deck:
 		print(card.data.card_name)
