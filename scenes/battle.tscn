@@ -8,6 +8,7 @@
 [ext_resource type="Shader" uid="uid://bqwptp8kc0ubh" path="res://shaders/death.gdshader" id="5_f4pi3"]
 [ext_resource type="PackedScene" uid="uid://bybjjyke5nbfh" path="res://prefabs/enemy_encounter.tscn" id="7_4k1nj"]
 [ext_resource type="PackedScene" uid="uid://dtjws0qdpjcao" path="res://prefabs/card_target_selector.tscn" id="8_f4pi3"]
+[ext_resource type="Texture2D" uid="uid://c37fl01hmbyg3" path="res://sprites/mana.png" id="9_yahae"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jyhfs"]
 size = Vector2(1920, 736)
@@ -50,12 +51,45 @@ shape = SubResource("RectangleShape2D_jyhfs")
 
 [node name="character" parent="." unique_id=1521018000 instance=ExtResource("4_v7i3o")]
 material = SubResource("ShaderMaterial_f4pi3")
-position = Vector2(192, 536)
+position = Vector2(368, 576)
 script = ExtResource("5_66ngm")
 
 [node name="enemy_encounter" parent="." unique_id=122385518 instance=ExtResource("7_4k1nj")]
 position = Vector2(704, 0)
 
 [node name="card_target_selector" parent="." unique_id=1608340113 instance=ExtResource("8_f4pi3")]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1738588340]
+position = Vector2(176, 568)
+texture = ExtResource("9_yahae")
+
+[node name="Label" type="Label" parent="." unique_id=2019398836]
+offset_left = 152.0
+offset_top = 536.0
+offset_right = 205.0
+offset_bottom = 559.0
+text = "Mana: "
+
+[node name="current_mana" type="Label" parent="." unique_id=837373794]
+offset_left = 144.0
+offset_top = 560.0
+offset_right = 176.0
+offset_bottom = 583.0
+text = "0"
+horizontal_alignment = 2
+
+[node name="Label3" type="Label" parent="." unique_id=1619227352]
+offset_left = 176.0
+offset_top = 560.0
+offset_right = 229.0
+offset_bottom = 583.0
+text = "/"
+
+[node name="base_mana" type="Label" parent="." unique_id=1985434405]
+offset_left = 184.0
+offset_top = 560.0
+offset_right = 216.0
+offset_bottom = 583.0
+text = "0"
 
 [connection signal="pressed" from="end_turn" to="." method="_on_button_pressed"]

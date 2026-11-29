@@ -1,5 +1,5 @@
 # The visual layer of the game
-class_name GameView
+class_name CardsView
 extends Node2D
 
 @onready var hand_reference: Node2D = $hand

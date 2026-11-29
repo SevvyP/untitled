@@ -17,7 +17,10 @@ var data: CharacterData
 		if was_alive and current_health == 0:
 			died.emit()
 ## the maximum health a character can have
-@export var max_health : int	
+@export var max_health : int
+
+## The base mana of a character. Defaults to 3
+@export var base_mana : int = 3
 
 # list of conditions all characters can have
 @export var vulnerable: int

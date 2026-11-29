@@ -3,7 +3,7 @@
 class_name Action
 extends Resource
 
-signal action_requests_change_to_game_state(action : Action)
+signal action_requests_change_to_battle_state(action : Action)
 
 ## The list of possible effects which are mapped to specific execution behaviours
 enum Effect { 
@@ -65,7 +65,7 @@ func execute(target : CharacterInstance = null) -> void:
 			target.block += modifier
 
 		Effect.DRAW, Effect.GAIN_MANA, Effect.GAIN_GOLD:
-			action_requests_change_to_game_state.emit(self)
+			action_requests_change_to_battle_state.emit(self)
 
 		Effect.INFLICT_VULNERABLE:
 			assert(target, "no target for an inflict vulnerable action")

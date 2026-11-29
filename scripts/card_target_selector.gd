@@ -64,6 +64,9 @@ func _on_card_aim_ended(_card: Card) -> void:
 	area_2d.monitoring = false
 	area_2d.monitorable = false
 	current_card = null
+	
+	# reset color
+	card_arc.default_color = Color.WHITE
 
 
 func _on_area_2d_area_entered(area: Area2D) -> void:

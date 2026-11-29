@@ -1,14 +1,12 @@
 ## The logical layer of the game
-class_name GameState
+class_name BattleState
 extends RefCounted
 
 var deck: Array[CardInstance] = []
 var hand: Array[CardInstance] = []
 var discard: Array[CardInstance] = []
 
-@export var player_health : int = 0
-@export var player_mana : int = 0
-@export var player_gold : int = 0
+@export var current_mana : int = 0
 
 ## Builds and shuffles the starting deck
 func build_deck(starting_cards: Array[CardInstance]) -> void:

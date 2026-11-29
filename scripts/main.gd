@@ -25,7 +25,7 @@ var character_instance : CharacterInstance
 ## Setup the basic gameplay loop
 func _ready() -> void:
 	# TODO: replace with random enemies and the selected character
-	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/win_or_lose.tres")
+	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/encounter1.tres")
 	var character_data : CharacterData= load("res://characters/untitled.tres")
 	character_instance = CharacterInstance.new(character_data)
 	
@@ -75,7 +75,7 @@ func _on_combat_won_next():
 		child.queue_free()
 	await get_tree().create_timer(0.15).timeout
 	#TODO: randomly generate next combat
-	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/win_or_lose.tres")
+	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/encounter1.tres")
 	load_battle(deck, character_instance, enemy_encounter_data)
 
 
