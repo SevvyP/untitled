@@ -65,12 +65,15 @@ func _input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed:
 				if dragged_card:
-					dragged_card.stop_dragging()
-					await dragged_card.return_to_hand()
+					if aiming:
+						aiming = false
+						Events.card_aim_ended.emit(dragged_card)
+					# need to set dragged card to null right away to avoid the left click release
+					# triggering the card to be played anyways
+					var card = dragged_card
 					dragged_card = null
-				if aiming:
-					aiming = false
-					Events.card_aim_ended.emit(dragged_card)
+					card.stop_dragging()
+					await card.return_to_hand()
 				
 
 
