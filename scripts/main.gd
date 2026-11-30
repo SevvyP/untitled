@@ -25,7 +25,7 @@ var character_instance : CharacterInstance
 ## Setup the basic gameplay loop
 func _ready() -> void:
 	# TODO: replace with random enemies and the selected character
-	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/encounter1.tres")
+	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/bigbad_and_minion.tres")
 	var character_data : CharacterData= load("res://characters/untitled.tres")
 	character_instance = CharacterInstance.new(character_data)
 	

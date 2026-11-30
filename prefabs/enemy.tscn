@@ -17,6 +17,7 @@ shader_parameter/burnColor = Color(0, 0, 0, 1)
 size = Vector2(168, 224)
 
 [node name="enemy" type="MarginContainer" unique_id=1547019495]
+offset_right = 300.0
 theme_override_constants/margin_left = 150
 theme_override_constants/margin_right = 150
 script = ExtResource("1_cypye")
@@ -25,6 +26,25 @@ script = ExtResource("1_cypye")
 layout_mode = 2
 
 [node name="Node2D" type="Node2D" parent="Control" unique_id=1340185422]
+
+[node name="intents" type="Control" parent="Control/Node2D" unique_id=966042771]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -182.0
+offset_top = -176.0
+offset_right = -182.0
+offset_bottom = -176.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/Node2D/intents" unique_id=1622695498]
+layout_mode = 0
+offset_right = 192.0
+offset_bottom = 48.0
+alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/Node2D/intents/VBoxContainer" unique_id=389871514]
+layout_mode = 2
+alignment = 1
 
 [node name="RichTextLabel3" type="Label" parent="Control/Node2D" unique_id=501034553]
 offset_left = 16.0

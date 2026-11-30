@@ -7,14 +7,26 @@ extends MarginContainer
 @onready var block : Label = $Control/Node2D/block
 @onready var sprite : Sprite2D = $Control/Node2D/Area2D/Sprite2D
 @onready var collision_shape : CollisionShape2D = $Control/Node2D/Area2D/CollisionShape2D
+@onready var intents_container : HBoxContainer = $Control/Node2D/intents/VBoxContainer/HBoxContainer
+@onready var intent_scene : PackedScene = preload("res://prefabs/intent.tscn")
 
 var enemy : EnemyInstance
 
-## Updates current state of enemy health and statuses
+## Updates current state of enemy health, intent, and statuses
 func _process(_delta: float) -> void:
 	health.text = str(enemy.current_health)
 	vulnerable.text = str(enemy.vulnerable)
 	block.text = str(enemy.block)
+	
+	var data : EnemyData = enemy.data
+	
+	# display intents
+	# skip if current turn is updating (avoid array out of bounds)
+	if enemy.current_ability >= data.abilities.size():
+		return
+	for intent in intents_container.get_children():
+		intent.queue_free()
+	set_intents_from_actions(data.abilities[enemy.current_ability].actions)
 	
 ## Sets up an enemy scene and returns the enemy instance
 func setup(enemy_data : EnemyData) -> EnemyInstance:
@@ -59,4 +71,17 @@ func kill() -> void:
 	# setting visable to false resizes hbox, so just make it transparent
 	modulate.a = 0
 	collision_shape.disabled = true
+
+# set the enemies intent visuals from a set of actions
+func set_intents_from_actions(actions : Array[Action]) -> Array[Intent]:
+	var intents : Array[Intent]
+	if actions.size() <= 0:
+		return intents
+	for action in actions:
+		var intent : Intent = intent_scene.instantiate()
+		intents_container.add_child(intent)
+		intent.setup(action)
+		intents.append(intent)
+	return intents
+
 	

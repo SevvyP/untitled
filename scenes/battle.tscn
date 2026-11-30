@@ -13,7 +13,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jyhfs"]
 size = Vector2(1920, 736)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_f4pi3"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yahae"]
 resource_local_to_scene = true
 shader = ExtResource("5_f4pi3")
 shader_parameter/position = Vector2(0, 0)
@@ -50,7 +50,7 @@ position = Vector2(-8, 40)
 shape = SubResource("RectangleShape2D_jyhfs")
 
 [node name="character" parent="." unique_id=1521018000 instance=ExtResource("4_v7i3o")]
-material = SubResource("ShaderMaterial_f4pi3")
+material = SubResource("ShaderMaterial_yahae")
 position = Vector2(368, 576)
 script = ExtResource("5_66ngm")
 

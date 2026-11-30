@@ -8,7 +8,7 @@ metadata/_edit_group_ = true
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=131122013]
 offset_right = 1216.0
-offset_bottom = 336.0
+offset_bottom = 384.0
 alignment = 1
 
 [node name="enemies" type="HBoxContainer" parent="VBoxContainer" unique_id=22833774]

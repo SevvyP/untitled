@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_ghwiw")
 name = "untitled"
-health = 20
+health = 65
 metadata/_custom_type_script = "uid://d02vo8ayu6v2j"

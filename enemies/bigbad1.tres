@@ -51,5 +51,5 @@ metadata/_custom_type_script = "uid://bpi6qpqgcuu7o"
 script = ExtResource("2_chp45")
 abilities = Array[ExtResource("1_b0bi1")]([SubResource("Resource_tnugs"), SubResource("Resource_dl4bj"), SubResource("Resource_k5fic")])
 name = "Big Bad 1"
-health = 45
+health = 25
 metadata/_custom_type_script = "uid://1b1b2s3113ef"

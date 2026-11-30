@@ -2,7 +2,7 @@
 class_name EnemyInstance
 extends CharacterInstance
 
-static var current_ability = 0
+var current_ability = 0
 
 ## An enemy cyles through its list of abilities, executing one per turn and circling back to the 
 ## beginning of the ability order when needed. It will choose a target from the list provided,
@@ -33,6 +33,6 @@ func execute_next_turn(targets : Array[CharacterInstance]) -> void:
 		
 	# move forward in ability list, circling back if needed	
 	current_ability += 1
-	if current_ability == data.abilities.size():
+	if current_ability >= data.abilities.size():
 		current_ability = 0
 	
