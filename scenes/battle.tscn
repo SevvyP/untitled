@@ -51,11 +51,10 @@ shape = SubResource("RectangleShape2D_jyhfs")
 
 [node name="character" parent="." unique_id=1521018000 instance=ExtResource("4_v7i3o")]
 material = SubResource("ShaderMaterial_yahae")
-position = Vector2(368, 576)
+position = Vector2(424, 520)
 script = ExtResource("5_66ngm")
 
 [node name="enemy_encounter" parent="." unique_id=122385518 instance=ExtResource("7_4k1nj")]
-position = Vector2(704, 0)
 
 [node name="card_target_selector" parent="." unique_id=1608340113 instance=ExtResource("8_f4pi3")]
 

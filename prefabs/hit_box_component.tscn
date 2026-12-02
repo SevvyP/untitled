@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://c27yqwg6eb8ta"]
+
+[ext_resource type="Script" uid="uid://bnqnn3hunpwal" path="res://scripts/hit_box_component.gd" id="1_2l6nv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_31sbn"]
+size = Vector2(504, 676)
+
+[node name="HitBoxComponent" type="Area2D" unique_id=97443246]
+collision_layer = 4
+collision_mask = 4
+script = ExtResource("1_2l6nv")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=338739725]
+position = Vector2(-4, -338)
+shape = SubResource("RectangleShape2D_31sbn")

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="IndicatorData" format=3 uid="uid://cuv5dsepew1lt"]
+
+[ext_resource type="Script" uid="uid://duen8ichrffqp" path="res://scripts/indicator_data.gd" id="1_jklgi"]
+[ext_resource type="Texture2D" uid="uid://bvqtaceu2t3kc" path="res://sprites/attack_intent.png" id="2_nkcy2"]
+
+[resource]
+script = ExtResource("1_jklgi")
+texture = ExtResource("2_nkcy2")
+has_modifier = true
+metadata/_custom_type_script = "uid://duen8ichrffqp"

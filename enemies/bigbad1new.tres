@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="EnemyDataNew" format=3 uid="uid://k6fvhnyxoqtg"]
+
+[ext_resource type="Script" uid="uid://bpi6qpqgcuu7o" path="res://scripts/ability.gd" id="1_tw144"]
+[ext_resource type="Script" uid="uid://dp77plo0k8e2b" path="res://scripts/enemy_data_new.gd" id="1_whtmt"]
+[ext_resource type="Script" uid="uid://b8j2sh1fyayd1" path="res://scripts/action.gd" id="2_1h8hd"]
+[ext_resource type="Texture2D" uid="uid://dkidpqu626lk1" path="res://sprites/bigbad1.png" id="2_4isg4"]
+
+[sub_resource type="Resource" id="Resource_tnugs"]
+script = ExtResource("2_1h8hd")
+modifier = 10
+metadata/_custom_type_script = "uid://b8j2sh1fyayd1"
+
+[sub_resource type="Resource" id="Resource_aycb7"]
+script = ExtResource("2_1h8hd")
+effect = 1
+modifier = 10
+metadata/_custom_type_script = "uid://b8j2sh1fyayd1"
+
+[sub_resource type="Resource" id="Resource_chp45"]
+script = ExtResource("1_tw144")
+actions = Array[ExtResource("2_1h8hd")]([SubResource("Resource_tnugs"), SubResource("Resource_aycb7")])
+metadata/_custom_type_script = "uid://bpi6qpqgcuu7o"
+
+[sub_resource type="Resource" id="Resource_dl4bj"]
+script = ExtResource("2_1h8hd")
+effect = 5
+modifier = 5
+metadata/_custom_type_script = "uid://b8j2sh1fyayd1"
+
+[sub_resource type="Resource" id="Resource_hhiix"]
+script = ExtResource("1_tw144")
+actions = Array[ExtResource("2_1h8hd")]([SubResource("Resource_dl4bj")])
+metadata/_custom_type_script = "uid://bpi6qpqgcuu7o"
+
+[resource]
+script = ExtResource("1_whtmt")
+texture = ExtResource("2_4isg4")
+visual_size = Vector2(169, 254)
+abilities = Array[ExtResource("1_tw144")]([SubResource("Resource_chp45"), SubResource("Resource_hhiix")])
+name = "Big Bad 1"
+health = 20
+metadata/_custom_type_script = "uid://dp77plo0k8e2b"

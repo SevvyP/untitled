@@ -2,25 +2,23 @@
 class_name Character
 extends Node2D
 
-@onready var health : Label = $health
-@onready var vulnerable : Label = $vulnerable
-@onready var block : Label = $block
+@onready var health_status : HealthStatusComponent = $HealthStatusComponent
 
 ## The logical state of the character
 var character: CharacterInstance
-
-## Updates current state of player health and statuses
-func _process(_delta: float) -> void:
-	health.text = str(character.current_health)
-	vulnerable.text = str(character.vulnerable)
-	block.text = str(character.block)
 	
-## Sets up a character scene from a character instance	
+# sync global character health with battle health
+func _process(_delta: float) -> void:	
+	character.current_health = health_status.current_health
+	
+## Sets up a character scene from a character instance
 func setup(character_instance : CharacterInstance) -> void:
 	if not character_instance:
 		return
 		
 	character = character_instance
+	health_status.max_health = character.max_health
+	health_status.current_health = character.current_health
 	
 	
 ## Animates the death of a character

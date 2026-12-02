@@ -1,11 +1,11 @@
 [gd_resource type="Resource" script_class="EnemyEncounterData" format=3 uid="uid://c4u2dtvr8ur7b"]
 
-[ext_resource type="Script" uid="uid://1b1b2s3113ef" path="res://scripts/enemy_data.gd" id="1_lp27l"]
-[ext_resource type="Resource" uid="uid://bxc7i3b5aab6i" path="res://enemies/minion.tres" id="2_qufmw"]
+[ext_resource type="Script" uid="uid://dp77plo0k8e2b" path="res://scripts/enemy_data_new.gd" id="1_lp27l"]
+[ext_resource type="Resource" uid="uid://k6fvhnyxoqtg" path="res://enemies/bigbad1new.tres" id="2_qufmw"]
 [ext_resource type="Script" uid="uid://cevvdlhv0skiy" path="res://scripts/enemy_encounter_data.gd" id="3_5hc4m"]
-[ext_resource type="Resource" uid="uid://3sbeljyu0uy5" path="res://enemies/bigbad1.tres" id="3_gn1vm"]
+[ext_resource type="Resource" uid="uid://dsoyvkqwl2xth" path="res://enemies/minionnew.tres" id="3_qufmw"]
 
 [resource]
 script = ExtResource("3_5hc4m")
-enemies = Array[ExtResource("1_lp27l")]([ExtResource("2_qufmw"), ExtResource("3_gn1vm")])
+enemies = Array[ExtResource("1_lp27l")]([ExtResource("3_qufmw"), ExtResource("2_qufmw")])
 metadata/_custom_type_script = "uid://cevvdlhv0skiy"
