@@ -2,14 +2,14 @@
 class_name EnemyEncounter
 extends Node2D
 
-@export var enemy_scene_path := "res://prefabs/enemy_new.tscn"
+@export var enemy_scene_path := "res://prefabs/enemy.tscn"
 @export var gap_between_enemies: float = 100
 @export var baseline_y: float = 0.0
 
 const POSITION_Y : float = 380
 
-func spawn_encounter(enemies: Array[EnemyDataNew]) -> Array[EnemyNew]:
-	var instances : Array[EnemyNew] = []
+func spawn_encounter(enemies: Array[EnemyData]) -> Array[Enemy]:
+	var instances : Array[Enemy] = []
 	for child in get_children():
 		child.queue_free()
 	
@@ -27,7 +27,7 @@ func spawn_encounter(enemies: Array[EnemyDataNew]) -> Array[EnemyNew]:
 
 	for data in enemies:
 		var enemy_scene : PackedScene = load(enemy_scene_path)
-		var enemy : EnemyNew = enemy_scene.instantiate()
+		var enemy : Enemy = enemy_scene.instantiate()
 		add_child(enemy)
 		enemy.setup(data)
 		instances.append(enemy)

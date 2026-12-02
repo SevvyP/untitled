@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="EnemyDataNew" format=3 uid="uid://dsoyvkqwl2xth"]
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dsoyvkqwl2xth"]
 
-[ext_resource type="Script" uid="uid://dp77plo0k8e2b" path="res://scripts/enemy_data_new.gd" id="1_nuor4"]
+[ext_resource type="Script" uid="uid://dp77plo0k8e2b" path="res://scripts/enemy_data.gd" id="1_nuor4"]
 [ext_resource type="Script" uid="uid://bpi6qpqgcuu7o" path="res://scripts/ability.gd" id="1_w1b4l"]
 [ext_resource type="Script" uid="uid://b8j2sh1fyayd1" path="res://scripts/action.gd" id="2_pygul"]
 [ext_resource type="Texture2D" uid="uid://c323liw5mtjd2" path="res://sprites/minion.png" id="2_rjbee"]

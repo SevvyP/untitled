@@ -6,7 +6,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4qcor"]
 size = Vector2(4, 4)
 
-[node name="card_target_selector" type="Node2D" unique_id=1608340113]
+[node name="CardTargetSelector" type="Node2D" unique_id=1608340113]
 script = ExtResource("1_w8sko")
 
 [node name="Area2D" type="Area2D" parent="." unique_id=1403176816]
@@ -21,7 +21,7 @@ shape = SubResource("RectangleShape2D_4qcor")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=120251563]
 layer = 2
 
-[node name="card_arc" parent="CanvasLayer" unique_id=1855035694 instance=ExtResource("1_lnm3m")]
+[node name="CardArc" parent="CanvasLayer" unique_id=1855035694 instance=ExtResource("1_lnm3m")]
 
 [connection signal="area_entered" from="Area2D" to="." method="_on_area_2d_area_entered"]
 [connection signal="area_exited" from="Area2D" to="." method="_on_area_2d_area_exited"]

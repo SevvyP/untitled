@@ -2,4 +2,4 @@
 class_name EnemyEncounterData
 extends Resource
 
-@export var enemies : Array[EnemyDataNew]
+@export var enemies : Array[EnemyData]

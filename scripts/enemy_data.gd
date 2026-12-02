@@ -1,4 +1,4 @@
-class_name EnemyDataNew
+class_name EnemyData
 extends CharacterData
 
 @export var texture: Texture2D

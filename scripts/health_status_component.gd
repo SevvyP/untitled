@@ -4,9 +4,9 @@ extends Node2D
 signal died
 
 @onready var progress_bar : ProgressBar = $ProgressBar
-@onready var current_health_label : Label = $ProgressBar/current_health
-@onready var max_health_label : Label = $ProgressBar/max_health
-@onready var block_label : Label = $block
+@onready var current_health_label : Label = $ProgressBar/CurrentHealthLabel
+@onready var max_health_label : Label = $ProgressBar/MaxHealthLabel
+@onready var block_label : Label = $BlockLabel
 @onready var status_container : HBoxContainer = $VBoxContainer/HBoxContainer
 @onready var indicator_scene : PackedScene = preload("res://prefabs/indicator.tscn")
 @onready var vulnerable_status : IndicatorData = preload("res://indicators/vulnerable.tres")

@@ -4,13 +4,13 @@ extends Node2D
 signal card_reward_chosen(card : CardInstance)
 signal combat_won_next()
 
-@onready var cards_view: CardsView = $cards_view
-@onready var end_turn_reference: Button = $end_turn
-@onready var input_manager : Node2D = $input_manager
-@onready var enemy_encounter : EnemyEncounter = $enemy_encounter
-@onready var character_reference : Character = $character
-@onready var current_mana : Label = $current_mana
-@onready var base_mana : Label = $base_mana
+@onready var cards_view: CardsView = $CardsView
+@onready var end_turn_reference: Button = $EndTurn
+@onready var input_manager : Node2D = $InputManager
+@onready var enemy_encounter : EnemyEncounter = $EnemyEncounter
+@onready var character_reference : Character = $Character
+@onready var current_mana : Label = $CurrentManaLabel
+@onready var base_mana : Label = $BaseManaLabel
 @onready var reward_screen : PackedScene = preload("res://prefabs/reward_screen.tscn")
 @onready var run_lost_screen : PackedScene = preload("res://prefabs/run_lost_screen.tscn")
 
@@ -20,7 +20,7 @@ signal combat_won_next()
 var character_instance : CharacterInstance
 
 ## Refences to the enemies loaded from the encounter
-var enemies : Array[EnemyNew] = []
+var enemies : Array[Enemy] = []
 
 ## The default hand size. Modificatoins should be handled by the BattleState
 const HAND_SIZE := 5
@@ -99,9 +99,12 @@ func _on_button_pressed() -> void:
 	# TODO: pass in any targets if more than just player
 	for enemy in enemies:
 		await enemy.execute_next_turn([character_reference.health_status])
-	if is_round_over:
-		return
+		# small pause to process potential character death
+		await get_tree().create_timer(0.01).timeout
+		if is_round_over:
+			return
 
+	# refill mana
 	BattleState.current_mana = character_instance.base_mana
 
 	# update health/status
@@ -128,7 +131,7 @@ func _on_card_play_requested(card: Card) -> void:
 		card.return_to_hand()
 		card.stop_dragging()
 		var tween : Tween = get_tree().create_tween()
-		var animation : AnimationPlayer = character_reference.get_node("animation")
+		var animation : AnimationPlayer = character_reference.get_node("AnimationPlayer")
 		tween.tween_callback(animation.play.bind("not_enough_mana", 0.0, 0.5))
 		await tween.finished
 		return
@@ -255,7 +258,7 @@ func move_to_deck(card_instance: CardInstance) -> void:
 
 ## Handles the signal emitted by an enemy when killed. If the enemy was the last reamaining enemy,
 ## end the combat as a win
-func _on_enemy_died(dead_enemy: EnemyNew) -> void:
+func _on_enemy_died(dead_enemy: Enemy) -> void:
 	await dead_enemy.animate_death()
 	enemies.erase(dead_enemy)
 	dead_enemy.queue_free()
@@ -266,6 +269,7 @@ func _on_enemy_died(dead_enemy: EnemyNew) -> void:
 ## Handles the signal emitted when the player is killed
 func _on_player_died(dead_player: CharacterInstance) -> void:
 	is_round_over = true
+	is_BattleState_updating = true
 	await character_reference.animate_death()
 	combat_lost()
 	
@@ -302,7 +306,7 @@ func _get_chosen_enemy_health_status(card: Card) -> HealthStatusComponent:
 		if not is_instance_valid(area):
 			continue
 
-		var enemy_view := area.owner as EnemyNew
+		var enemy_view := area.owner as Enemy
 		if enemy_view:
 			return enemy_view.health_status
 

@@ -1,19 +1,32 @@
 [gd_scene format=3 uid="uid://2by5rxdywvdw"]
 
 [ext_resource type="Script" uid="uid://dam7m1tcawnc4" path="res://scripts/cards_view.gd" id="1_gye2j"]
-[ext_resource type="PackedScene" uid="uid://ckkuu3y8lf1xk" path="res://prefabs/deck.tscn" id="2_d6vn6"]
-[ext_resource type="PackedScene" uid="uid://cwi7gb64qr5e" path="res://prefabs/discard.tscn" id="3_s7wti"]
+[ext_resource type="Texture2D" uid="uid://booqbd5npgygp" path="res://sprites/card_pile_holder.png" id="3_con6c"]
+[ext_resource type="Texture2D" uid="uid://uhcinog8m7c5" path="res://sprites/card_back_demo.png" id="3_wu2ea"]
+[ext_resource type="PackedScene" uid="uid://iw7vd3ak2efu" path="res://prefabs/card.tscn" id="4_wu2ea"]
 
-[node name="game_view" type="Node2D" unique_id=253964812]
+[node name="CardsView" type="Node2D" unique_id=253964812]
 script = ExtResource("1_gye2j")
 
-[node name="deck" parent="." unique_id=731650845 instance=ExtResource("2_d6vn6")]
+[node name="Deck" type="Node2D" parent="." unique_id=731650845]
 position = Vector2(-447.99994, 6.1035156e-05)
 scale = Vector2(0.33, 0.33)
 
-[node name="hand" type="Node2D" parent="." unique_id=1271941280]
+[node name="CardPileHolder" type="Sprite2D" parent="Deck" unique_id=921429347]
+texture = ExtResource("3_con6c")
+
+[node name="CardBack" type="Sprite2D" parent="Deck" unique_id=624251490]
+texture = ExtResource("3_wu2ea")
+
+[node name="Hand" type="Node2D" parent="." unique_id=1271941280]
 position = Vector2(2, 0)
 
-[node name="discard" parent="." unique_id=1605040543 instance=ExtResource("3_s7wti")]
+[node name="Discard" type="Node2D" parent="." unique_id=1605040543]
 position = Vector2(1112, 6.1035156e-05)
 scale = Vector2(0.33, 0.33)
+
+[node name="Sprite2D" type="Sprite2D" parent="Discard" unique_id=1680593773]
+texture = ExtResource("3_con6c")
+
+[node name="TopCard" parent="Discard" unique_id=690046540 instance=ExtResource("4_wu2ea")]
+visible = false

@@ -17,7 +17,7 @@ offset_bottom = 27.0
 theme_override_styles/fill = SubResource("StyleBoxFlat_h6dv4")
 show_percentage = false
 
-[node name="current_health" type="Label" parent="ProgressBar" unique_id=389016189]
+[node name="CurrentHealthLabel" type="Label" parent="ProgressBar" unique_id=389016189]
 layout_mode = 0
 offset_left = 48.0
 offset_right = 88.0
@@ -35,7 +35,7 @@ theme_override_font_sizes/font_size = 17
 text = "/"
 horizontal_alignment = 1
 
-[node name="max_health" type="Label" parent="ProgressBar" unique_id=199252441]
+[node name="MaxHealthLabel" type="Label" parent="ProgressBar" unique_id=199252441]
 layout_mode = 0
 offset_left = 104.0
 offset_right = 144.0
@@ -54,15 +54,15 @@ alignment = 2
 layout_mode = 2
 alignment = 1
 
-[node name="intent" parent="VBoxContainer/HBoxContainer" unique_id=1835786706 instance=ExtResource("1_25dac")]
+[node name="Intent" parent="VBoxContainer/HBoxContainer" unique_id=1835786706 instance=ExtResource("1_25dac")]
 layout_mode = 2
 
-[node name="DefendIntent" type="Sprite2D" parent="." unique_id=1107998852]
+[node name="BlockImage" type="Sprite2D" parent="." unique_id=1107998852]
 position = Vector2(-120, 16)
 scale = Vector2(1.0000001, 1)
 texture = ExtResource("3_7fxce")
 
-[node name="block" type="Label" parent="." unique_id=1721853247]
+[node name="BlockLabel" type="Label" parent="." unique_id=1721853247]
 offset_left = -152.0
 offset_top = 8.0
 offset_right = -104.0

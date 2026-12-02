@@ -2,6 +2,6 @@
 
 [ext_resource type="Script" uid="uid://dxwc7qje644o8" path="res://scripts/enemy_encounter.gd" id="1_3j0uk"]
 
-[node name="enemy_encounter" type="Node2D" unique_id=122385518]
+[node name="EnemyEncounter" type="Node2D" unique_id=122385518]
 script = ExtResource("1_3j0uk")
 metadata/_edit_group_ = true

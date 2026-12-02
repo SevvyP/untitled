@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://deirpj1swhm3o"]
+
+[ext_resource type="Script" uid="uid://c6kq4jkskv1bn" path="res://scripts/enemy.gd" id="1_qnk7q"]
+[ext_resource type="Shader" uid="uid://bqwptp8kc0ubh" path="res://shaders/death.gdshader" id="2_2nw32"]
+[ext_resource type="Texture2D" uid="uid://dkidpqu626lk1" path="res://sprites/bigbad1.png" id="3_u6on0"]
+[ext_resource type="PackedScene" uid="uid://c27yqwg6eb8ta" path="res://prefabs/hit_box_component.tscn" id="4_ikd5g"]
+[ext_resource type="PackedScene" uid="uid://dgtdleqrd0vhb" path="res://prefabs/indicator.tscn" id="5_geowp"]
+[ext_resource type="PackedScene" uid="uid://wtccxt37fhx3" path="res://prefabs/health_status_component.tscn" id="6_rnd4m"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h6dv4"]
+resource_local_to_scene = true
+shader = ExtResource("2_2nw32")
+shader_parameter/position = Vector2(0, 0)
+shader_parameter/radius = 0.0
+shader_parameter/borderWidth = 0.02
+shader_parameter/burnMult = 0.135
+shader_parameter/burnColor = Color(0, 0, 0, 1)
+
+[node name="Enemy" type="Node2D" unique_id=725453824]
+script = ExtResource("1_qnk7q")
+
+[node name="Visuals" type="Node2D" parent="." unique_id=190429228]
+
+[node name="Sprite2D" type="Sprite2D" parent="Visuals" unique_id=310505093]
+material = SubResource("ShaderMaterial_h6dv4")
+position = Vector2(0, -384)
+texture = ExtResource("3_u6on0")
+
+[node name="HitBoxComponent" parent="." unique_id=97443246 node_paths=PackedStringArray("health_status") instance=ExtResource("4_ikd5g")]
+health_status = NodePath("../BottomUIAnchor/HealthStatusComponent")
+
+[node name="IntentsAnchor" type="Marker2D" parent="." unique_id=1091340031]
+
+[node name="IntentComponent" type="Node2D" parent="IntentsAnchor" unique_id=1613604029]
+
+[node name="VBoxContainer" type="VBoxContainer" parent="IntentsAnchor/IntentComponent" unique_id=1278867950]
+offset_left = -96.0
+offset_top = -32.0
+offset_right = 96.0
+alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="IntentsAnchor/IntentComponent/VBoxContainer" unique_id=13784272]
+layout_mode = 2
+alignment = 1
+
+[node name="Intent" parent="IntentsAnchor/IntentComponent/VBoxContainer/HBoxContainer" unique_id=1835786706 instance=ExtResource("5_geowp")]
+layout_mode = 2
+
+[node name="BottomUIAnchor" type="Marker2D" parent="." unique_id=355026047]
+
+[node name="HealthStatusComponent" parent="BottomUIAnchor" unique_id=2128210549 instance=ExtResource("6_rnd4m")]

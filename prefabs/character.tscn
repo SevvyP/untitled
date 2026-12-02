@@ -123,7 +123,7 @@ _data = {
 &"not_enough_mana": SubResource("Animation_v5mhf")
 }
 
-[node name="character" type="Node2D" unique_id=1521018000]
+[node name="Character" type="Node2D" unique_id=1521018000]
 material = SubResource("ShaderMaterial_v5mhf")
 
 [node name="Untitled" type="Sprite2D" parent="." unique_id=1591309245]
@@ -148,7 +148,7 @@ theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 27
 text = "Not enough mana..."
 
-[node name="animation" type="AnimationPlayer" parent="." unique_id=1731705208]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1731705208]
 libraries/ = SubResource("AnimationLibrary_hk8gb")
 
 [node name="HealthStatusComponent" parent="." unique_id=2128210549 instance=ExtResource("4_hk8gb")]

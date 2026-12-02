@@ -6,9 +6,9 @@ signal next_pressed()
 const DEFAULT_CARD_SCALE = Vector2(.33, .33)
 const CARD_SCENE: PackedScene = preload("res://prefabs/card.tscn")
 
-@onready var cards_box: HBoxContainer = $reward_panel/cards
-@onready var dimmer: ColorRect = $dimmer
-@onready var reward_panel: Control = $reward_panel
+@onready var cards_box: HBoxContainer = $RewardPanel/Cards
+@onready var dimmer: ColorRect = $Dimmer
+@onready var reward_panel: Control = $RewardPanel
 
 ## Card rewards to offer the player
 @export var card_rewards : Array[Card]

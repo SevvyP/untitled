@@ -22,13 +22,13 @@ shader_parameter/borderWidth = 0.02
 shader_parameter/burnMult = 0.135
 shader_parameter/burnColor = Color(0, 0, 0, 1)
 
-[node name="battle" type="Node2D" unique_id=759941962]
+[node name="Battle" type="Node2D" unique_id=759941962]
 script = ExtResource("1_4k1nj")
 
-[node name="cards_view" parent="." unique_id=253964812 instance=ExtResource("2_f4pi3")]
+[node name="CardsView" parent="." unique_id=253964812 instance=ExtResource("2_f4pi3")]
 position = Vector2(632, 864)
 
-[node name="end_turn" type="Button" parent="." unique_id=1904866195]
+[node name="EndTurn" type="Button" parent="." unique_id=1904866195]
 offset_left = 96.0
 offset_top = 640.0
 offset_right = 264.0
@@ -36,27 +36,27 @@ offset_bottom = 703.0
 text = "End turn"
 metadata/_edit_use_anchors_ = true
 
-[node name="input_manager" type="Node2D" parent="." unique_id=1147601031]
+[node name="InputManager" type="Node2D" parent="." unique_id=1147601031]
 script = ExtResource("3_yahae")
 
-[node name="play_box" type="Area2D" parent="." unique_id=1864854900]
+[node name="PlayBox" type="Area2D" parent="." unique_id=1864854900]
 position = Vector2(968, 328)
 collision_layer = 2
 collision_mask = 2
 metadata/_edit_group_ = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="play_box" unique_id=1803472492]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PlayBox" unique_id=1803472492]
 position = Vector2(-8, 40)
 shape = SubResource("RectangleShape2D_jyhfs")
 
-[node name="character" parent="." unique_id=1521018000 instance=ExtResource("4_v7i3o")]
+[node name="Character" parent="." unique_id=1521018000 instance=ExtResource("4_v7i3o")]
 material = SubResource("ShaderMaterial_yahae")
 position = Vector2(424, 520)
 script = ExtResource("5_66ngm")
 
-[node name="enemy_encounter" parent="." unique_id=122385518 instance=ExtResource("7_4k1nj")]
+[node name="EnemyEncounter" parent="." unique_id=122385518 instance=ExtResource("7_4k1nj")]
 
-[node name="card_target_selector" parent="." unique_id=1608340113 instance=ExtResource("8_f4pi3")]
+[node name="CardTargetSelector" parent="." unique_id=1608340113 instance=ExtResource("8_f4pi3")]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1738588340]
 position = Vector2(176, 568)
@@ -69,7 +69,7 @@ offset_right = 205.0
 offset_bottom = 559.0
 text = "Mana: "
 
-[node name="current_mana" type="Label" parent="." unique_id=837373794]
+[node name="CurrentManaLabel" type="Label" parent="." unique_id=837373794]
 offset_left = 144.0
 offset_top = 560.0
 offset_right = 176.0
@@ -84,11 +84,11 @@ offset_right = 229.0
 offset_bottom = 583.0
 text = "/"
 
-[node name="base_mana" type="Label" parent="." unique_id=1985434405]
+[node name="BaseManaLabel" type="Label" parent="." unique_id=1985434405]
 offset_left = 184.0
 offset_top = 560.0
 offset_right = 216.0
 offset_bottom = 583.0
 text = "0"
 
-[connection signal="pressed" from="end_turn" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="EndTurn" to="." method="_on_button_pressed"]
