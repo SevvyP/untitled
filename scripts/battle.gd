@@ -4,13 +4,13 @@ extends Node2D
 signal card_reward_chosen(card : CardInstance)
 signal combat_won_next()
 
-@onready var cards_view: CardsView = $cards_view
-@onready var end_turn_reference: Button = $end_turn
-@onready var input_manager : Node2D = $input_manager
-@onready var enemy_encounter : EnemyEncounter = $enemy_encounter
-@onready var character_reference : Character = $character
-@onready var current_mana : Label = $current_mana
-@onready var base_mana : Label = $base_mana
+@onready var cards_view: CardsView = $CardsView
+@onready var end_turn_reference: Button = $EndTurn
+@onready var input_manager : Node2D = $InputManager
+@onready var enemy_encounter : EnemyEncounter = $EnemyEncounter
+@onready var character_reference : Character = $Character
+@onready var current_mana : Label = $CurrentManaLabel
+@onready var base_mana : Label = $BaseManaLabel
 @onready var reward_screen : PackedScene = preload("res://prefabs/reward_screen.tscn")
 @onready var run_lost_screen : PackedScene = preload("res://prefabs/run_lost_screen.tscn")
 
@@ -20,7 +20,7 @@ signal combat_won_next()
 var character_instance : CharacterInstance
 
 ## Refences to the enemies loaded from the encounter
-var enemies : Array[EnemyInstance] = []
+var enemies : Array[Enemy] = []
 
 ## The default hand size. Modificatoins should be handled by the BattleState
 const HAND_SIZE := 5
@@ -54,10 +54,9 @@ func setup(deck : Array[CardInstance], character : CharacterInstance, enemy_enco
 	BattleState.current_mana = character_instance.base_mana
 	
 	# set up enemy encounter
-	var enemy_death_signals : Dictionary[Enemy, Signal] = enemy_encounter.setup(enemy_encounter_data)
-	for enemy in enemy_death_signals:
-		enemies.append(enemy.enemy)
-		enemy_death_signals[enemy].connect(_on_enemy_died.bind(enemy))
+	enemies = enemy_encounter.spawn_encounter(enemy_encounter_data.enemies)
+	for enemy in enemies:
+		enemy.died.connect(_on_enemy_died.bind(enemy))
 	
 	input_manager.card_play_requested.connect(_on_card_play_requested)
 
@@ -98,17 +97,18 @@ func _on_button_pressed() -> void:
 
 	# trigger enemy turns
 	# TODO: pass in any targets if more than just player
-	for enemy_instance in enemies:
-		await enemy_instance.execute_next_turn([character_instance])
-	if is_round_over:
-		return
+	for enemy in enemies:
+		await enemy.execute_next_turn([character_reference.health_status])
+		# small pause to process potential character death
+		await get_tree().create_timer(0.01).timeout
+		if is_round_over:
+			return
 
-	# resolve start of next player turn
-	character_instance.vulnerable -= 1
-	if character_instance.vulnerable < 0:
-		character_instance.vulnerable = 0
-	character_instance.block = 0
+	# refill mana
 	BattleState.current_mana = character_instance.base_mana
+
+	# update health/status
+	character_reference.health_status.next_turn()
 
 	# draw a new hand
 	for i in range(HAND_SIZE):
@@ -131,7 +131,7 @@ func _on_card_play_requested(card: Card) -> void:
 		card.return_to_hand()
 		card.stop_dragging()
 		var tween : Tween = get_tree().create_tween()
-		var animation : AnimationPlayer = character_reference.get_node("animation")
+		var animation : AnimationPlayer = character_reference.get_node("AnimationPlayer")
 		tween.tween_callback(animation.play.bind("not_enough_mana", 0.0, 0.5))
 		await tween.finished
 		return
@@ -158,10 +158,10 @@ func resolve_card_effects(card: Card) -> void:
 	for action in card.card_instance.data.ability.actions:
 		match action.get_effect_type(action.effect):
 			Action.EffectTargetType.CHOSEN_ENEMY:
-				var target = _get_chosen_enemy(card)
+				var target := _get_chosen_enemy_health_status(card)
 				action.execute(target)
 			Action.EffectTargetType.CHOSEN_ALLY:
-				action.execute(character_instance)
+				action.execute(character_reference.health_status)
 			Action.EffectTargetType.NONE:
 				if not action.action_requests_change_to_BattleState.is_connected(_apply_BattleState_effect):
 					action.action_requests_change_to_BattleState.connect(_apply_BattleState_effect)
@@ -260,8 +260,8 @@ func move_to_deck(card_instance: CardInstance) -> void:
 ## end the combat as a win
 func _on_enemy_died(dead_enemy: Enemy) -> void:
 	await dead_enemy.animate_death()
-	enemies.erase(dead_enemy.enemy)
-	dead_enemy.kill()
+	enemies.erase(dead_enemy)
+	dead_enemy.queue_free()
 	if enemies.size() == 0:
 		is_round_over = true
 		combat_won()
@@ -269,6 +269,7 @@ func _on_enemy_died(dead_enemy: Enemy) -> void:
 ## Handles the signal emitted when the player is killed
 func _on_player_died(dead_player: CharacterInstance) -> void:
 	is_round_over = true
+	is_BattleState_updating = true
 	await character_reference.animate_death()
 	combat_lost()
 	
@@ -299,14 +300,14 @@ func _on_rewards_next_pressed():
 	combat_won_next.emit()
 	
 
-## Parse card target into an enemy reference
-func _get_chosen_enemy(card: Card) -> EnemyInstance:
+## Parse card target into an enemy health/status component
+func _get_chosen_enemy_health_status(card: Card) -> HealthStatusComponent:
 	for area in card.targets:
 		if not is_instance_valid(area):
 			continue
 
 		var enemy_view := area.owner as Enemy
-		if enemy_view != null and enemy_view.enemy.current_health > 0:
-			return enemy_view.enemy
+		if enemy_view:
+			return enemy_view.health_status
 
 	return null

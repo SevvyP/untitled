@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://dsoyvkqwl2xth"]
+
+[ext_resource type="Script" uid="uid://dp77plo0k8e2b" path="res://scripts/enemy_data.gd" id="1_nuor4"]
+[ext_resource type="Script" uid="uid://bpi6qpqgcuu7o" path="res://scripts/ability.gd" id="1_w1b4l"]
+[ext_resource type="Script" uid="uid://b8j2sh1fyayd1" path="res://scripts/action.gd" id="2_pygul"]
+[ext_resource type="Texture2D" uid="uid://c323liw5mtjd2" path="res://sprites/minion.png" id="2_rjbee"]
+
+[sub_resource type="Resource" id="Resource_pygul"]
+script = ExtResource("2_pygul")
+modifier = 6
+metadata/_custom_type_script = "uid://b8j2sh1fyayd1"
+
+[sub_resource type="Resource" id="Resource_w1b4l"]
+script = ExtResource("1_w1b4l")
+actions = Array[ExtResource("2_pygul")]([SubResource("Resource_pygul")])
+metadata/_custom_type_script = "uid://bpi6qpqgcuu7o"
+
+[sub_resource type="Resource" id="Resource_nkvru"]
+script = ExtResource("2_pygul")
+effect = 1
+modifier = 6
+metadata/_custom_type_script = "uid://b8j2sh1fyayd1"
+
+[sub_resource type="Resource" id="Resource_mjem2"]
+script = ExtResource("1_w1b4l")
+actions = Array[ExtResource("2_pygul")]([SubResource("Resource_nkvru")])
+metadata/_custom_type_script = "uid://bpi6qpqgcuu7o"
+
+[resource]
+script = ExtResource("1_nuor4")
+texture = ExtResource("2_rjbee")
+visual_size = Vector2(132, 165)
+abilities = Array[ExtResource("1_w1b4l")]([SubResource("Resource_w1b4l"), SubResource("Resource_mjem2")])
+name = "Minion"
+health = 6
+metadata/_custom_type_script = "uid://dp77plo0k8e2b"

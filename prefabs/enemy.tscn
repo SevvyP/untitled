@@ -1,110 +1,51 @@
-[gd_scene format=3 uid="uid://bthp45cu2wvg8"]
+[gd_scene format=3 uid="uid://deirpj1swhm3o"]
 
-[ext_resource type="Texture2D" uid="uid://dkidpqu626lk1" path="res://sprites/bigbad1.png" id="1_6n8dw"]
-[ext_resource type="Script" uid="uid://5fjs6ajqbyls" path="res://scripts/enemy.gd" id="1_cypye"]
-[ext_resource type="Shader" uid="uid://bqwptp8kc0ubh" path="res://shaders/death.gdshader" id="1_yfjof"]
+[ext_resource type="Script" uid="uid://c6kq4jkskv1bn" path="res://scripts/enemy.gd" id="1_qnk7q"]
+[ext_resource type="Shader" uid="uid://bqwptp8kc0ubh" path="res://shaders/death.gdshader" id="2_2nw32"]
+[ext_resource type="Texture2D" uid="uid://dkidpqu626lk1" path="res://sprites/bigbad1.png" id="3_u6on0"]
+[ext_resource type="PackedScene" uid="uid://c27yqwg6eb8ta" path="res://prefabs/hit_box_component.tscn" id="4_ikd5g"]
+[ext_resource type="PackedScene" uid="uid://dgtdleqrd0vhb" path="res://prefabs/indicator.tscn" id="5_geowp"]
+[ext_resource type="PackedScene" uid="uid://wtccxt37fhx3" path="res://prefabs/health_status_component.tscn" id="6_rnd4m"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_cypye"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_h6dv4"]
 resource_local_to_scene = true
-shader = ExtResource("1_yfjof")
+shader = ExtResource("2_2nw32")
 shader_parameter/position = Vector2(0, 0)
 shader_parameter/radius = 0.0
 shader_parameter/borderWidth = 0.02
 shader_parameter/burnMult = 0.135
 shader_parameter/burnColor = Color(0, 0, 0, 1)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_31sbn"]
-size = Vector2(168, 224)
+[node name="Enemy" type="Node2D" unique_id=725453824]
+script = ExtResource("1_qnk7q")
 
-[node name="enemy" type="MarginContainer" unique_id=1547019495]
-offset_right = 300.0
-theme_override_constants/margin_left = 150
-theme_override_constants/margin_right = 150
-script = ExtResource("1_cypye")
+[node name="Visuals" type="Node2D" parent="." unique_id=190429228]
 
-[node name="Control" type="Control" parent="." unique_id=1097152726]
-layout_mode = 2
+[node name="Sprite2D" type="Sprite2D" parent="Visuals" unique_id=310505093]
+material = SubResource("ShaderMaterial_h6dv4")
+position = Vector2(0, -384)
+texture = ExtResource("3_u6on0")
 
-[node name="Node2D" type="Node2D" parent="Control" unique_id=1340185422]
+[node name="HitBoxComponent" parent="." unique_id=97443246 node_paths=PackedStringArray("health_status") instance=ExtResource("4_ikd5g")]
+health_status = NodePath("../BottomUIAnchor/HealthStatusComponent")
 
-[node name="intents" type="Control" parent="Control/Node2D" unique_id=966042771]
-layout_mode = 3
-anchors_preset = 0
-offset_left = -182.0
-offset_top = -176.0
-offset_right = -182.0
-offset_bottom = -176.0
+[node name="IntentsAnchor" type="Marker2D" parent="." unique_id=1091340031]
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/Node2D/intents" unique_id=1622695498]
-layout_mode = 0
-offset_right = 192.0
-offset_bottom = 48.0
+[node name="IntentComponent" type="Node2D" parent="IntentsAnchor" unique_id=1613604029]
+
+[node name="VBoxContainer" type="VBoxContainer" parent="IntentsAnchor/IntentComponent" unique_id=1278867950]
+offset_left = -96.0
+offset_top = -32.0
+offset_right = 96.0
 alignment = 1
-metadata/_edit_use_anchors_ = true
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Control/Node2D/intents/VBoxContainer" unique_id=389871514]
+[node name="HBoxContainer" type="HBoxContainer" parent="IntentsAnchor/IntentComponent/VBoxContainer" unique_id=13784272]
 layout_mode = 2
 alignment = 1
 
-[node name="RichTextLabel3" type="Label" parent="Control/Node2D" unique_id=501034553]
-offset_left = 16.0
-offset_top = -72.0
-offset_right = 168.0
-offset_bottom = -32.0
-text = "Health: "
-metadata/_edit_use_anchors_ = true
+[node name="Intent" parent="IntentsAnchor/IntentComponent/VBoxContainer/HBoxContainer" unique_id=1835786706 instance=ExtResource("5_geowp")]
+layout_mode = 2
 
-[node name="health" type="Label" parent="Control/Node2D" unique_id=41721283]
-offset_left = 120.0
-offset_top = -72.0
-offset_right = 184.0
-offset_bottom = -32.0
-text = "0"
-metadata/_edit_use_anchors_ = true
+[node name="BottomUIAnchor" type="Marker2D" parent="." unique_id=355026047]
 
-[node name="RichTextLabel4" type="Label" parent="Control/Node2D" unique_id=71732932]
-offset_left = 16.0
-offset_top = -32.0
-offset_right = 168.0
-offset_bottom = 8.0
-text = "Vulnerable:"
-metadata/_edit_use_anchors_ = true
-
-[node name="vulnerable" type="Label" parent="Control/Node2D" unique_id=287956311]
-offset_left = 120.0
-offset_top = -32.0
-offset_right = 184.0
-offset_bottom = 8.0
-text = "0"
-metadata/_edit_use_anchors_ = true
-
-[node name="RichTextLabel5" type="Label" parent="Control/Node2D" unique_id=238457990]
-offset_left = 16.0
-offset_top = 8.0
-offset_right = 168.0
-offset_bottom = 48.0
-text = "Block:"
-metadata/_edit_use_anchors_ = true
-
-[node name="block" type="Label" parent="Control/Node2D" unique_id=218140990]
-offset_left = 120.0
-offset_top = 8.0
-offset_right = 184.0
-offset_bottom = 48.0
-text = "0"
-metadata/_edit_use_anchors_ = true
-
-[node name="Area2D" type="Area2D" parent="Control/Node2D" unique_id=732725240]
-position = Vector2(-150, 0)
-collision_layer = 4
-collision_mask = 4
-
-[node name="Sprite2D" type="Sprite2D" parent="Control/Node2D/Area2D" unique_id=1544130563]
-material = SubResource("ShaderMaterial_cypye")
-position = Vector2(62, -32)
-scale = Vector2(0.33, 0.33)
-texture = ExtResource("1_6n8dw")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Control/Node2D/Area2D" unique_id=2045318818]
-position = Vector2(60, -16)
-shape = SubResource("RectangleShape2D_31sbn")
+[node name="HealthStatusComponent" parent="BottomUIAnchor" unique_id=2128210549 instance=ExtResource("6_rnd4m")]

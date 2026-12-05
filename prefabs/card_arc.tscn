@@ -5,6 +5,6 @@ _limits = [0.2, 1.0, 0.0, 1.0]
 _data = [Vector2(0.01209677, 0.2), 0.0, 0.0, 0, 0, Vector2(0.8991935, 0.9733334), 0.0, 0.0, 0, 0, Vector2(0.9999999, 0.21777785), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[node name="card_arc" type="Line2D" unique_id=1855035694]
+[node name="CardArc" type="Line2D" unique_id=1855035694]
 width = 20.0
 width_curve = SubResource("Curve_qmr14")

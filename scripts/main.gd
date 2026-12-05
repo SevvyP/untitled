@@ -75,7 +75,7 @@ func _on_combat_won_next():
 		child.queue_free()
 	await get_tree().create_timer(0.15).timeout
 	#TODO: randomly generate next combat
-	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/encounter1.tres")
+	var enemy_encounter_data : EnemyEncounterData = load("res://enemy_encounters/bigbad_and_minion.tres")
 	load_battle(deck, character_instance, enemy_encounter_data)
 
 

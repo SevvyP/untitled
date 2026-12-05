@@ -47,29 +47,21 @@ func get_effect_type(effect: Effect) -> EffectTargetType:
 
 ## Execute an action on a target. Some actions like DRAW can be executed without a target
 ## TODO: split each action into a separate script extending Action
-func execute(target : CharacterInstance = null) -> void:
+func execute(target : HealthStatusComponent = null) -> void:
 	match effect:
 		Effect.ATTACK:
 			assert(target, "no target for an attack action")
-			var damage = modifier + target.vulnerable
-			if damage > target.block:
-				target.current_health -= damage - target.block
-				target.block = 0
-			else:
-				target.block -= damage
-				
-			if target.current_health < 0:
-				target.current_health = 0
+			target.take_damage(modifier)
 
 		Effect.DEFEND:
-			target.block += modifier
+			target.block(modifier)
 
 		Effect.DRAW, Effect.GAIN_MANA, Effect.GAIN_GOLD:
 			action_requests_change_to_BattleState.emit(self)
 
 		Effect.INFLICT_VULNERABLE:
 			assert(target, "no target for an inflict vulnerable action")
-			target.vulnerable = maxi(0, target.vulnerable + modifier)
+			target.inflict_status(Indicator.Status.VULNERABLE, modifier)
 
 		Effect.INFLICT_STRENGTH:
 			assert(target, "no target for an inflict strength action")

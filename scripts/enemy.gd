@@ -1,40 +1,58 @@
-## The visual layer of an enemy
+# enemy.gd
 class_name Enemy
-extends MarginContainer
+extends Node2D
 
-@onready var health : Label = $Control/Node2D/health
-@onready var vulnerable : Label = $Control/Node2D/vulnerable
-@onready var block : Label = $Control/Node2D/block
-@onready var sprite : Sprite2D = $Control/Node2D/Area2D/Sprite2D
-@onready var collision_shape : CollisionShape2D = $Control/Node2D/Area2D/CollisionShape2D
-@onready var intents_container : HBoxContainer = $Control/Node2D/intents/VBoxContainer/HBoxContainer
-@onready var intent_scene : PackedScene = preload("res://prefabs/intent.tscn")
+signal died
 
-var enemy : EnemyInstance
+@onready var sprite: Sprite2D = $Visuals/Sprite2D
+@onready var intent_anchor: Marker2D = $IntentsAnchor
+@onready var bottom_ui_anchor: Marker2D = $BottomUIAnchor
+@onready var health_status : HealthStatusComponent = $BottomUIAnchor/HealthStatusComponent
+@onready var hitbox_component : HitBoxComponent = $HitBoxComponent
+@onready var intents_container : HBoxContainer = $IntentsAnchor/IntentComponent/VBoxContainer/HBoxContainer
+@onready var indicator_scene : PackedScene = preload("res://prefabs/indicator.tscn")
+@onready var intent_attack : IndicatorData = preload("res://indicators/attack.tres")
+@onready var intent_block : IndicatorData = preload("res://indicators/block.tres")
+@onready var intent_vulnerable : IndicatorData = preload("res://indicators/inflict_vulnerable.tres")
 
-## Updates current state of enemy health, intent, and statuses
-func _process(_delta: float) -> void:
-	health.text = str(enemy.current_health)
-	vulnerable.text = str(enemy.vulnerable)
-	block.text = str(enemy.block)
+const BOTTOM_UI_PADDING := 10.0
+
+var current_ability = 0
+var data : EnemyData
+
+var intents : Dictionary[Indicator.Intent, int] = {}
+
+func setup(data: EnemyData) -> void:
 	
-	var data : EnemyData = enemy.data
+	self.data = data
 	
-	# display intents
-	# skip if current turn is updating (avoid array out of bounds)
-	if enemy.current_ability >= data.abilities.size():
-		return
-	for intent in intents_container.get_children():
-		intent.queue_free()
-	set_intents_from_actions(data.abilities[enemy.current_ability].actions)
+	sprite.texture = data.texture
+	sprite.scale = Vector2(.33, .33)
 	
-## Sets up an enemy scene and returns the enemy instance
-func setup(enemy_data : EnemyData) -> EnemyInstance:
-	assert(enemy_data, "no enemy data provided")
-	enemy = EnemyInstance.new(enemy_data)
-	return enemy
+	# Place sprite so bottom-center sits at (0, 0)
+	sprite.centered = true
+	sprite.position = Vector2(0, -data.visual_size.y * 0.5)
 	
-## Animates the death of an enemy	
+	# Resize hitbox to match visual bounds
+	var rect := RectangleShape2D.new()
+	rect.size = data.visual_size
+	hitbox_component.collision_shape.shape = rect
+	hitbox_component.collision_shape.position = Vector2(0, -data.visual_size.y * 0.5)
+	
+	# Position Intent above the sprite and Health/Status below the feet
+	intent_anchor.position = Vector2(0, -data.visual_size.y)
+	bottom_ui_anchor.position = Vector2(0, BOTTOM_UI_PADDING)
+	
+	# Set up health/status
+	health_status.current_health = data.health
+	health_status.max_health = data.health
+	health_status.died.connect(_on_enemy_died)
+	
+	# set up intents
+	_set_itents_from_ability()
+	_reset_intent_symbols()
+	
+	
 func animate_death() -> void:
 	var death_material := sprite.material as ShaderMaterial
 	if death_material == null:
@@ -60,28 +78,85 @@ func animate_death() -> void:
 	var tween := create_tween()
 	tween.tween_method(update_radius, 0.0, 2.0, 1.5)
 	await tween.finished
-
+	
 ## Helper function for death animation
 func update_radius(value: float):
 	if sprite.material:
 		sprite.material.set_shader_parameter("radius", value)
 	
-##	Hide the enemy on screen and disable targeting
-func kill() -> void:
-	# setting visable to false resizes hbox, so just make it transparent
-	modulate.a = 0
-	collision_shape.disabled = true
 
-# set the enemies intent visuals from a set of actions
-func set_intents_from_actions(actions : Array[Action]) -> Array[Intent]:
-	var intents : Array[Intent]
-	if actions.size() <= 0:
-		return intents
-	for action in actions:
-		var intent : Intent = intent_scene.instantiate()
-		intents_container.add_child(intent)
-		intent.setup(action)
-		intents.append(intent)
-	return intents
-
+## An enemy cyles through its list of abilities, executing one per turn and circling back to the 
+## beginning of the ability order when needed. It will choose a target from the list provided,
+## applying a set of rules on each choice depending on effect type
+func execute_next_turn(targets : Array[HealthStatusComponent]) -> void:
+	assert(data is EnemyData, "enemy data is not an enemy")
+	assert(not data.abilities.is_empty(), "enemy has no turn data")
 	
+	# reduce statuses
+	health_status.next_turn()
+	
+	var enemy_data : EnemyData = data
+	
+	var ability_actions : Array[Action] = enemy_data.abilities[current_ability].actions
+	for action in ability_actions:
+		# TODO: build targeting rules
+		# for example: attack player character with least block
+		#				heal most damaged enemy
+		#				always inflict strength on self
+		assert(targets and targets.size() > 0, "didn't pass any targets to enemy turn")
+		if action.get_effect_type(action.effect) == action.EffectTargetType.CHOSEN_ENEMY:
+			action.execute(targets[0])
+		else:
+			action.execute(health_status)
+		
+	# move forward in ability list, circling back if needed	
+	current_ability += 1
+	if current_ability >= data.abilities.size():
+		current_ability = 0
+		
+	# set intent
+	_set_itents_from_ability()
+	_reset_intent_symbols()
+	
+func _on_enemy_died():
+	died.emit()
+	
+## call whenever status conditions could change. updates the status icons	
+func _reset_intent_symbols() -> void:
+	for child in intents_container.get_children():
+		child.queue_free()
+		
+	for intent in intents.keys():
+		var indicator : Indicator = indicator_scene.instantiate()
+		if intent == Indicator.Intent.ATTACK:
+			indicator.indicator_data = intent_attack
+		elif intent == Indicator.Intent.BLOCK:
+			indicator.indicator_data = intent_block
+		elif intent == Indicator.Intent.VULNERABLE:
+			indicator.indicator_data = intent_vulnerable
+			
+		indicator.modifier_amount = intents[intent]
+		intents_container.add_child(indicator)
+
+
+func _set_itents_from_ability() -> void:
+	intents.clear()
+	var ability : Ability = data.abilities[current_ability]
+	for action in ability.actions:
+		if action.effect == Action.Effect.ATTACK:
+			if intents.has(Action.Effect.ATTACK):
+				intents[Indicator.Intent.ATTACK] += action.modifier
+			else:
+				intents[Indicator.Intent.ATTACK] = action.modifier
+				
+		if action.effect == Action.Effect.DEFEND:
+			if intents.has(Action.Effect.DEFEND):
+				intents[Indicator.Intent.BLOCK] += action.modifier
+			else:
+				intents[Indicator.Intent.BLOCK] = action.modifier
+				
+		if action.effect == Action.Effect.INFLICT_VULNERABLE:
+			if intents.has(Action.Effect.INFLICT_VULNERABLE):
+				intents[Indicator.Intent.VULNERABLE] += action.modifier
+			else:
+				intents[Indicator.Intent.VULNERABLE] = action.modifier

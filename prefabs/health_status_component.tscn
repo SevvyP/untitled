@@ -1,0 +1,72 @@
+[gd_scene format=3 uid="uid://wtccxt37fhx3"]
+
+[ext_resource type="PackedScene" uid="uid://dgtdleqrd0vhb" path="res://prefabs/indicator.tscn" id="1_25dac"]
+[ext_resource type="Script" uid="uid://25ed8vyiidxr" path="res://scripts/health_status_component.gd" id="1_jyjl8"]
+[ext_resource type="Texture2D" uid="uid://4ql3tjxkr7ys" path="res://sprites/defend_intent.png" id="3_7fxce"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h6dv4"]
+bg_color = Color(1, 0.11764706, 0, 1)
+
+[node name="HealthStatusComponent" type="Node2D" unique_id=2128210549]
+script = ExtResource("1_jyjl8")
+
+[node name="ProgressBar" type="ProgressBar" parent="." unique_id=990384050]
+offset_left = -96.0
+offset_right = 96.0
+offset_bottom = 27.0
+theme_override_styles/fill = SubResource("StyleBoxFlat_h6dv4")
+show_percentage = false
+
+[node name="CurrentHealthLabel" type="Label" parent="ProgressBar" unique_id=389016189]
+layout_mode = 0
+offset_left = 48.0
+offset_right = 88.0
+offset_bottom = 39.0
+theme_override_font_sizes/font_size = 17
+text = "0"
+horizontal_alignment = 2
+
+[node name="Label2" type="Label" parent="ProgressBar" unique_id=1056550674]
+layout_mode = 0
+offset_left = 88.0
+offset_right = 104.0
+offset_bottom = 39.0
+theme_override_font_sizes/font_size = 17
+text = "/"
+horizontal_alignment = 1
+
+[node name="MaxHealthLabel" type="Label" parent="ProgressBar" unique_id=199252441]
+layout_mode = 0
+offset_left = 104.0
+offset_right = 144.0
+offset_bottom = 39.0
+theme_override_font_sizes/font_size = 17
+text = "0"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=847651355]
+offset_left = -96.0
+offset_top = 32.0
+offset_right = 96.0
+offset_bottom = 72.0
+alignment = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=563127123]
+layout_mode = 2
+alignment = 1
+
+[node name="Intent" parent="VBoxContainer/HBoxContainer" unique_id=1835786706 instance=ExtResource("1_25dac")]
+layout_mode = 2
+
+[node name="BlockImage" type="Sprite2D" parent="." unique_id=1107998852]
+position = Vector2(-120, 16)
+scale = Vector2(1.0000001, 1)
+texture = ExtResource("3_7fxce")
+
+[node name="BlockLabel" type="Label" parent="." unique_id=1721853247]
+offset_left = -152.0
+offset_top = 8.0
+offset_right = -104.0
+offset_bottom = 32.0
+theme_override_font_sizes/font_size = 17
+text = "0"
+horizontal_alignment = 2

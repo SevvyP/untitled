@@ -1,6 +1,6 @@
 extends Node2D
 
-@onready var play_box : CollisionShape2D = $"../play_box/CollisionShape2D"
+@onready var play_box : CollisionShape2D = $"../PlayBox/CollisionShape2D"
 const COLLISION_MASK_CARD: int = 1
 const COLLISION_MASK_PLAY_BOX: int = 2
 const MOUSE_Y_SNAPBACK_THRESHOLD := 1080

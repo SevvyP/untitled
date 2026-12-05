@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dlodwudecjwox" path="res://sprites/untitled.png" id="1_cs6s8"]
 [ext_resource type="Shader" uid="uid://bqwptp8kc0ubh" path="res://shaders/death.gdshader" id="1_xofgc"]
 [ext_resource type="Texture2D" uid="uid://bbe2vvm3kwav8" path="res://sprites/speech_bubble.png" id="3_v5mhf"]
+[ext_resource type="PackedScene" uid="uid://wtccxt37fhx3" path="res://prefabs/health_status_component.tscn" id="4_hk8gb"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_v5mhf"]
 resource_local_to_scene = true
@@ -122,71 +123,33 @@ _data = {
 &"not_enough_mana": SubResource("Animation_v5mhf")
 }
 
-[node name="character" type="Node2D" unique_id=1521018000]
+[node name="Character" type="Node2D" unique_id=1521018000]
 material = SubResource("ShaderMaterial_v5mhf")
-
-[node name="RichTextLabel" type="Label" parent="." unique_id=2020425418]
-offset_left = -104.0
-offset_top = -32.0
-offset_right = 48.0
-offset_bottom = 8.0
-text = "Health: "
-
-[node name="health" type="Label" parent="." unique_id=903134483]
-offset_top = -32.0
-offset_right = 64.0
-offset_bottom = 8.0
-text = "0"
-
-[node name="RichTextLabel2" type="Label" parent="." unique_id=1065886554]
-offset_left = -104.0
-offset_right = -15.0
-offset_bottom = 40.0
-text = "Vulnerable:"
-metadata/_edit_use_anchors_ = true
-
-[node name="vulnerable" type="Label" parent="." unique_id=374661439]
-offset_right = 64.0
-offset_bottom = 40.0
-text = "0"
-metadata/_edit_use_anchors_ = true
-
-[node name="RichTextLabel3" type="Label" parent="." unique_id=1796863186]
-offset_left = -104.0
-offset_top = 32.0
-offset_right = -40.0
-offset_bottom = 72.0
-text = "Block:"
-metadata/_edit_use_anchors_ = true
-
-[node name="block" type="Label" parent="." unique_id=83498979]
-offset_top = 32.0
-offset_right = 64.0
-offset_bottom = 72.0
-text = "0"
-metadata/_edit_use_anchors_ = true
 
 [node name="Untitled" type="Sprite2D" parent="." unique_id=1591309245]
 use_parent_material = true
-position = Vector2(112.00002, -40.000004)
+position = Vector2(7.6293945e-06, -3.8146973e-06)
 scale = Vector2(0.33, 0.33)
 texture = ExtResource("1_cs6s8")
 
 [node name="SpeechBubble" type="Sprite2D" parent="." unique_id=92900925]
 visible = false
-position = Vector2(424.00003, -216)
+position = Vector2(320, -176)
 scale = Vector2(0.75, 0.75)
 texture = ExtResource("3_v5mhf")
 
 [node name="Label" type="Label" parent="." unique_id=1167476639]
 visible = false
-offset_left = 360.0
-offset_top = -272.0
-offset_right = 617.0
-offset_bottom = -208.0
+offset_left = 255.99997
+offset_top = -232.0
+offset_right = 513.0
+offset_bottom = -168.0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 27
 text = "Not enough mana..."
 
-[node name="animation" type="AnimationPlayer" parent="." unique_id=1731705208]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1731705208]
 libraries/ = SubResource("AnimationLibrary_hk8gb")
+
+[node name="HealthStatusComponent" parent="." unique_id=2128210549 instance=ExtResource("4_hk8gb")]
+position = Vector2(0, 136)

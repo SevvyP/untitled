@@ -3,7 +3,7 @@ extends Node2D
 const ARC_POINTS := 8
 
 @onready var area_2d: Area2D = $Area2D
-@onready var card_arc: Line2D = $CanvasLayer/card_arc
+@onready var card_arc: Line2D = $CanvasLayer/CardArc
 
 var current_card : Card
 var targeting := false

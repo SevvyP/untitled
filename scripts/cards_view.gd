@@ -2,10 +2,10 @@
 class_name CardsView
 extends Node2D
 
-@onready var hand_reference: Node2D = $hand
-@onready var discard_reference: Node2D = $discard
-@onready var discard_top_card_reference: Card = $discard/top_card
-@onready var deck_reference: Node2D = $deck
+@onready var hand_reference: Node2D = $Hand
+@onready var discard_reference: Node2D = $Discard
+@onready var discard_top_card_reference: Card = $Discard/TopCard
+@onready var deck_reference: Node2D = $Deck
 
 const HAND_SIZE := 5
 const CARD_DEFAULT_SCALE := Vector2(0.33, 0.33)
@@ -93,7 +93,7 @@ func animate_hand_layout(
 
 		if card_instance == new_card:
 			tween.tween_callback(
-				card_view.get_node("animation").play.bind("flip_card")
+				card_view.get_node("AnimationPlayer").play.bind("flip_card")
 			)
 
 		tween.tween_property(
@@ -214,7 +214,7 @@ func animate_shuffle(cards: Array[CardInstance]) -> void:
 	tween.set_trans(Tween.TRANS_SINE)
 	tween.set_ease(Tween.EASE_IN_OUT)
 
-	var deck_back: CanvasItem = deck_reference.get_node("card_back")
+	var deck_back: CanvasItem = deck_reference.get_node("CardBack")
 
 	var temporary_cards: Array[Card] = []
 	for index in range(cards.size()):
@@ -232,7 +232,7 @@ func animate_shuffle(cards: Array[CardInstance]) -> void:
 		card_view.visible = false
 		var delay: float = index * stagger
 
-		var animation: AnimationPlayer = card_view.get_node("animation")
+		var animation: AnimationPlayer = card_view.get_node("AnimationPlayer")
 		var flip_speed: float = (
 			animation.get_animation("reverse_flip_card").length / MOVE_DURATION
 		)
@@ -321,7 +321,7 @@ func animate_hand_card_to_deck(card_instance: CardInstance) -> void:
 
 ## Updates deck visibility based on the logical number of cards.
 func update_deck_visual(deck_count: int) -> void:
-	deck_reference.get_node("card_back").visible = deck_count > 0
+	deck_reference.get_node("CardBack").visible = deck_count > 0
 
 
 ## Updates discard visibility and its top card artwork.[br]

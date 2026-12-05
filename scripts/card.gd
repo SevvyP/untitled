@@ -2,10 +2,10 @@
 class_name Card
 extends Node2D
 
-@onready var art: Sprite2D = $Area2D/card_art
-@onready var cost: Label = $Area2D/cost
-@onready var card_name: Label = $Area2D/name
-@onready var description: Label = $Area2D/description
+@onready var art: Sprite2D = $Area2D/CardArt
+@onready var cost: Label = $Area2D/CostLabel
+@onready var card_name: Label = $Area2D/NameLabel
+@onready var description: Label = $Area2D/DescriptionLabel
 
 # the logical state of the card
 var card_instance: CardInstance
